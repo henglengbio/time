@@ -429,7 +429,8 @@ const offRuleText=e=>e.offRule==='pick1'?'หยุดสัปดาห์ล�
 function dayCalc(e,date){const p=S.punches[e.id+'|'+date]||{},t=todayStr();
   const lv=S.leaves.find(l=>l.emp===e.id&&l.status==='อนุมัติ'&&l.from<=date&&l.to>=date);
   const off=isOff(e,date);const r={date,p,off,leave:lv,late:0,extra:0,ot:0,worked:0,status:''};
-  if(p.in&&p.out)r.worked=mins(p.out.time)-mins(p.in.time)-(p.lunch&&p.pm?Math.max(0,mins(p.pm.time)-mins(p.lunch.time)):0);
+  if(p.in&&p.out)r.worked=mins(p.out.time)-mins(p.in.time)-(p.lunch&&p.pm?Math.max(0,mins(p.pm.time)-mins(p.lunch.time)):0)
+    ;  ;if((e.hired&&date<e.hired)||(e.resign&&date>e.resign)){r.status='na';return r}
   if(e.flex){r.status=p.in?'present':date<t?'notcome':date===t?'pending':'future';return r}
   if(!p.in){r.status=lv?'leave':off?'off':date<t?'absent':date===t?'pending':'future';return r}
   r.status='present';
