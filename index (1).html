@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2E5A35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>เฮงเล้ง ลงเวลา</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: mobile-first app shell — sticky header with scrollable tabs, alert strip, single column of working panels (2 cols on wide screens) */
+:root{
+  --bg:#F3F5EF; --surface:#FFFFFF; --sunk:#E8ECE2; --line:#D3DACB;
+  --fg:#1C2419; --muted:#5D6957;
+  --brand:#2E5A35; --brand-fg:#FFFFFF; --oil:#C98B12; --oil-soft:#FBEFD3;
+  --ok:#2F7D46; --ok-soft:#DFF1E4; --warn:#A86A00; --warn-soft:#FCEBC8; --bad:#B3362B; --bad-soft:#F8DEDA; --trip:#2F6DB5;
+  --f-display:"Prompt","IBM Plex Sans Thai",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Thai",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141A13; --surface:#1D251C; --sunk:#252F23; --line:#34412F;
+  --fg:#E6EBDF; --muted:#9BA693; --brand:#7FB98A; --brand-fg:#10200F; --oil:#E5AE3E; --oil-soft:#3A2E12;
+  --ok:#76C58E; --ok-soft:#1E3624; --warn:#E8B04A; --warn-soft:#3A2D10; --bad:#EE8A7F; --bad-soft:#3E1F1B; --trip:#86B6EE; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141A13; --surface:#1D251C; --sunk:#252F23; --line:#34412F;
+  --fg:#E6EBDF; --muted:#9BA693; --brand:#7FB98A; --brand-fg:#10200F; --oil:#E5AE3E; --oil-soft:#3A2E12;
+  --ok:#76C58E; --ok-soft:#1E3624; --warn:#E8B04A; --warn-soft:#3A2D10; --bad:#EE8A7F; --bad-soft:#3E1F1B; --trip:#86B6EE; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--brand)}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--brand);color:var(--brand-fg)}
+.hrow{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.logo{font-family:var(--f-display);font-weight:700;font-size:18px;letter-spacing:.2px}
+.logo small{display:block;font-family:var(--f-body);font-weight:400;font-size:12px;opacity:.8}
+.who{margin-left:auto;display:flex;gap:8px;align-items:center}
+.who select{font:inherit;font-size:13px;border-radius:8px;border:0;padding:6px 8px;background:var(--brand-fg);color:var(--brand);max-width:220px}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+nav a{flex:none;color:var(--brand-fg);text-decoration:none;font-size:14px;padding:6px 12px;border-radius:999px;opacity:.82;white-space:nowrap}
+nav a.on{background:var(--brand-fg);color:var(--brand);opacity:1;font-weight:600}
+a{color:var(--brand)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--oil);outline-offset:2px}
+main{padding-block:16px 60px;max-width:1080px;margin:0 auto}
+.demo{font-size:13px;color:var(--warn);background:var(--warn-soft);border-radius:10px;padding:8px 12px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.demo label{display:inline-flex;flex-direction:row;align-items:center;gap:6px;color:var(--warn);font-size:13px}
+.demo input{width:auto}
+#alertbar{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+#alertbar:empty{display:none}
+.abar{padding:9px 12px;border-radius:10px;font-size:14px;display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center}
+.abar.bad{background:var(--bad-soft);color:var(--bad)} .abar.warn{background:var(--warn-soft);color:var(--warn)} .abar.info{background:var(--sunk);color:var(--fg)}
+.abar a{color:inherit;font-weight:600}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+h1{font-size:22px} h2{font-size:17px} h3{font-size:15px}
+.sub{color:var(--muted);font-size:13.5px;margin:2px 0 0}
+.grid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:820px){.grid.two{grid-template-columns:1fr 1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.clock{font-family:var(--f-mono);font-size:34px;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.punch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pbtn{font:inherit;text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:12px;padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:76px}
+.pbtn b{font-family:var(--f-display);font-size:15px}
+.pbtn span{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pbtn.next{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.pbtn.done{background:var(--sunk);cursor:default}
+.pbtn.done span{color:var(--fg)}
+.pbtn:disabled{opacity:.6;cursor:default}
+label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px;min-width:0}
+input,select,textarea{font:inherit;font-size:14.5px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%;min-width:0}
+input[type=checkbox],input[type=radio]{width:auto;accent-color:var(--brand)}
+textarea{min-height:64px;resize:vertical}
+input:disabled{opacity:.5}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.f2{grid-template-columns:1fr}}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--brand);color:var(--brand-fg);text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+.btn.oil{background:var(--oil);color:#1C2419}
+.btn.sm{padding:6px 11px;font-size:13px}
+.btn.bad{background:var(--bad);color:var(--surface)}
+.btn:disabled{opacity:.5;cursor:default}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.warn{background:var(--warn-soft);color:var(--warn)} .chip.bad{background:var(--bad-soft);color:var(--bad)} .chip.mut{background:var(--sunk);color:var(--muted)}
+.geo{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--sunk);font-size:13.5px;flex-wrap:wrap}
+.geo .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.blk{border:1.5px solid var(--bad);background:var(--bad-soft);color:var(--bad);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.blk a{color:var(--bad);font-weight:600}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;white-space:nowrap}
+th{background:var(--sunk);font-weight:600;font-size:12.5px;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td input,td select{padding:4px 6px;font-size:13.5px}
+tr.on td{background:var(--oil-soft)}
+tr.tot td{font-weight:600;background:var(--sunk)}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.slot{position:relative;aspect-ratio:1;max-width:100%;border:1.5px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--muted);cursor:pointer;overflow:hidden;background:var(--bg);padding:4px}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot.has{border-style:solid;border-color:var(--ok)}
+.slot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.slot .n{position:absolute;top:4px;left:6px;font-family:var(--f-mono);font-size:11px;z-index:1}
+.check{display:grid;grid-template-columns:1fr;gap:0}
+.ci{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+.ci:last-child{border-bottom:0}
+.ci .t{flex:1;min-width:140px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.seg button{font:inherit;font-size:12.5px;border:0;background:var(--surface);color:var(--muted);padding:4px 9px;cursor:pointer}
+.seg button.on.g{background:var(--ok-soft);color:var(--ok);font-weight:600}
+.seg button.on.b{background:var(--bad-soft);color:var(--bad);font-weight:600}
+.seg button.on.n{background:var(--sunk);color:var(--fg);font-weight:600}
+.cgroup{font-family:var(--f-display);font-size:13px;color:var(--oil);margin-top:8px}
+.stat{display:flex;flex-direction:column;gap:0;padding:10px 12px;background:var(--sunk);border-radius:10px;min-width:0}
+.stat b{font-family:var(--f-mono);font-size:20px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.stat.alarm b{color:var(--bad)} .stat.good b{color:var(--ok)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:10px;flex-wrap:wrap}
+.item .grow{flex:1;min-width:180px}
+.item img.th{width:56px;height:56px;object-fit:cover;border-radius:8px}
+.item.st-open{border-left:4px solid var(--bad)} .item.st-pending{border-left:4px solid var(--warn)} .item.st-done{border-left:4px solid var(--ok)}
+.subnav{display:flex;gap:6px;flex-wrap:wrap}
+.subnav button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 12px;cursor:pointer}
+.subnav button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.subnav .cnt{display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:9px;background:var(--bad);color:var(--surface);font-size:11px;text-align:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;max-width:90vw}
+.note{font-size:12.5px;color:var(--muted)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px;margin:0}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-variant-numeric:tabular-nums;min-width:0}
+.lbl{font-size:13px;color:var(--muted);margin-bottom:6px}
+.cam{position:relative;width:100%;max-width:320px;aspect-ratio:4/3;background:var(--sunk);border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.cam.sm{max-width:200px}
+.cam video,.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam.mirror video{transform:scaleX(-1)}
+.cam-empty{font-size:13px;color:var(--muted);padding:8px;text-align:center}
+.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.eqs{display:flex;flex-direction:column;gap:0}
+.eq{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.eqn{flex-direction:row;align-items:center;gap:8px;font-size:14.5px;color:var(--fg);min-width:130px}
+.eqq{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.eqq label{flex-direction:row;align-items:center;gap:6px;font-size:12.5px}
+.eqq input{width:64px;padding:5px 7px}
+.eq.on .eqn{font-weight:600}
+.ac{position:relative}
+.acl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;margin-top:4px;background:var(--surface);overflow:hidden}
+.acl button{font:inherit;font-size:13.5px;text-align:left;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--fg);padding:8px 10px;cursor:pointer}
+.acl button:last-child{border-bottom:0}
+.acl button:hover,.acl button:focus-visible{background:var(--sunk)}
+.acl .new{padding:8px 10px;font-size:13px;color:var(--muted)}
+.pv{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;margin-top:4px;min-height:4px}
+.pv button{font:inherit;font-size:12.5px;border:1px solid var(--brand);color:var(--brand);background:transparent;border-radius:999px;padding:2px 10px;cursor:pointer}
+.task{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.task:last-child{border-bottom:0}
+.task input{margin-top:4px;width:18px;height:18px}
+.task .t{flex:1;min-width:0}
+.task.done .t{color:var(--muted);text-decoration:line-through}
+.bar{height:8px;background:var(--sunk);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand)}
+.grade{font-family:var(--f-display);font-size:28px}
+.org{overflow-x:auto;padding-bottom:6px}
+.tree,.tree ul{list-style:none;margin:0;padding:0;display:flex;justify-content:center;gap:14px;position:relative}
+.tree{min-width:760px;flex-direction:column;align-items:center}
+.tree ul{padding-top:18px}
+.tree li{display:flex;flex-direction:column;align-items:center;position:relative;padding-top:18px}
+.tree ul li::before{content:"";position:absolute;top:0;left:50%;height:18px;border-left:1.5px solid var(--line)}
+.tree ul::before{content:"";position:absolute;top:0;left:14%;right:14%;border-top:1.5px solid var(--line)}
+.tree>li{padding-top:0}
+.node{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-width:150px;max-width:210px;text-align:center}
+.node.top{border-color:var(--brand);background:var(--brand);color:var(--brand-fg)}
+.node .p{font-family:var(--f-display);font-size:14px}
+.node .n{font-size:13.5px;font-weight:600}
+.node .d{font-size:11.5px;color:var(--muted);margin-top:2px}
+.node.top .d{color:var(--brand-fg);opacity:.85}
+.node.free{border-style:dashed}
+pre.mermaid{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{font-size:12px;color:var(--muted);text-align:center;padding:2px 0}
+.cd{font:inherit;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:8px;min-height:88px;padding:4px;display:flex;flex-direction:column;gap:3px;cursor:pointer;color:var(--fg);min-width:0;overflow:hidden}
+.cd.blank{background:transparent;border:0;cursor:default}
+.cd .dn{font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums;align-self:flex-start;padding:0 5px}
+.cd.sun .dn{color:var(--bad)}
+.cd.today .dn{background:var(--brand);color:var(--brand-fg);border-radius:999px}
+.cd.sel{border-color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg)}
+.evs{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ev{display:block;font-style:normal;font-size:11px;line-height:1.4;padding:0 4px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{font-style:normal;font-size:11px;color:var(--muted)}
+.e-meeting{background:var(--brand);color:var(--brand-fg)} .e-training{background:var(--oil);color:#1C2419} .e-holiday{background:var(--bad-soft);color:var(--bad)} .e-leave{background:var(--ok-soft);color:var(--ok)} .e-pending{background:var(--warn-soft);color:var(--warn)} .e-kpi{background:var(--sunk);color:var(--fg)} .e-maint{background:var(--warn);color:var(--surface)} .e-process{background:var(--fg);color:var(--bg)} .e-off{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
+.sw.e-holiday{background:var(--bad)} .sw.e-leave{background:var(--ok)} .sw.e-pending{background:var(--warn)} .sw.e-kpi{background:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.mname{font-family:var(--f-display);min-width:130px;text-align:center}
+@media(max-width:640px){.cd{min-height:54px;padding:3px}.evs{flex-direction:row;flex-wrap:wrap;gap:3px}.ev{font-size:0;width:7px;height:7px;padding:0;border-radius:50%;border:0}.ev.e-holiday{background:var(--bad)}.ev.e-leave{background:var(--ok)}.ev.e-pending{background:var(--warn)}.ev.e-kpi{background:var(--muted)}.ev.e-off{background:var(--line)}.more{font-size:10px}}
+.aibox{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+input.edited{border-color:var(--warn);background:var(--warn-soft)}
+.chk{display:flex;flex-direction:column;gap:5px;font-size:13.5px}
+.chk div{display:flex;gap:8px;align-items:baseline}
+.chart{margin:0}
+.chart svg{width:100%;height:auto;display:block}
+.cg{stroke:var(--line);stroke-width:1}
+.ct{font:15px var(--f-mono);fill:var(--muted)}
+.ct.bad{fill:var(--bad)} .ct.strong{fill:var(--fg);font-weight:600}
+.ca{fill:var(--brand);opacity:.14}
+.cl{fill:none;stroke:var(--brand);stroke-width:2;stroke-linejoin:round}
+.clim{stroke:var(--bad);stroke-width:1.2;stroke-dasharray:5 4}
+.cm{fill:var(--bad);stroke:var(--surface);stroke-width:2}
+.lnk{font:inherit;background:none;border:0;color:var(--brand);cursor:pointer;padding:0;text-decoration:underline;text-align:left}
+.pin{max-width:340px;margin:20px auto}
+.pin input{font-family:var(--f-mono);font-size:24px;letter-spacing:8px;text-align:center}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0} [hidden]{display:none!important} img{max-width:100%}
+.who .me{font-size:14px;font-weight:600}
+.syncdot{font:inherit;font-size:12px;border:0;border-radius:999px;padding:3px 9px;cursor:pointer;background:var(--ok-soft);color:var(--ok)}
+.syncdot.saving{background:var(--warn-soft);color:var(--warn)} .syncdot.error{background:var(--bad-soft);color:var(--bad)}
+.e-trip{background:var(--trip);color:var(--surface)} .sw.e-trip{background:var(--trip)}
+.minimap{height:280px;border-radius:12px;overflow:hidden;border:1px solid var(--line);position:relative;z-index:0;background:var(--sunk)}
+.mk b{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--trip);color:#fff;font:600 13px var(--f-body);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+.mk.done b{background:#2F7D46} .mkf b{width:auto;height:auto;border-radius:6px;padding:2px 7px;background:#C98B12;color:#1C2419;white-space:nowrap}
+.mktip{font:12px var(--f-body);padding:1px 6px}
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.plist li{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:10px;flex-wrap:wrap}
+.plist li.done{opacity:.65} .plist .grow{flex:1;min-width:150px}
+.pn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--trip);color:var(--surface);font-weight:600;font-size:13px}
+.eqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:6px 0}
+details>summary{cursor:pointer;font-size:13.5px;color:var(--brand);padding:4px 0}
+.seg button.g.on{background:var(--ok-soft);color:var(--ok);font-weight:600}
+@media(max-width:640px){.ev.e-trip{background:var(--trip)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+
+<header>
+  <div class="gut">
+    <div class="hrow">
+      <div class="logo">เฮงเล้ง ไบโอเอนเนอร์ยี่<small>ระบบลงเวลาและงานบุคคล</small></div>
+      <div class="who" id="who"></div>
+    </div>
+    <nav id="nav">
+      <a href="#checkin">ลงเวลา</a>
+      <a href="#tasks">งานประจำวัน</a>
+      <a href="#trip">ออกงานนอกสถานที่</a>
+      <a href="#report">รายงานเดินทาง</a>
+      <a href="#fuel">เติมน้ำมัน</a>
+      <a href="#vehicle">ตรวจรถ</a>
+      <a href="#maint">ซ่อมบำรุง</a>
+      <a href="#leave">ลา · OT</a>
+      <a href="#calendar">ปฏิทิน</a>
+      <a href="#org">ผังองค์กร</a>
+      <a href="#flow">ขั้นตอนงาน</a>
+      <a href="#owner" id="navOwner" hidden>ผู้บริหาร</a>
+    </nav>
+  </div>
+</header>
+
+<main class="gut">
+    <div id="alertbar"></div>
+  <section id="view"></section>
+  <section id="flowStatic" hidden>
+   <div class="grid two">
+    <div class="panel"><h2>ลงเวลาและเลิกงาน</h2><pre class="mermaid">flowchart TD
+ A["เปิดแอป"] --> B{"อยู่ในรัศมี 100 ม.?"}
+ B -- "ไม่" --> X["ลงเวลาไม่ได้"]
+ B -- "ใช่" --> C["ถ่ายรูปหน้าด้วยกล้องในแอป"]
+ C --> D["เข้างาน / พัก / เริ่มบ่าย"]
+ D --> E{"กดเลิกงาน: มีงานค้างไหม?"}
+ E -- "งานนอกสถานที่ยังไม่เช็คเอาท์" --> F["ไปเช็คเอาท์ก่อน"]
+ E -- "รูปเติมน้ำมันไม่ครบ 4 รูป" --> G["ถ่ายรูปให้ครบก่อน"]
+ E -- "OT ยังไม่ส่งรูปหลังทำ" --> H["ส่งรูปหลังทำก่อน"]
+ E -- "ไม่มี" --> I["บันทึกเลิกงาน"]
+ I --> J["คิดเวลาสาย ชดเชย และ OT รายเดือน"]</pre></div>
+    <div class="panel"><h2>ขอ OT</h2><pre class="mermaid">flowchart TD
+ A["ขอเปิด OT วันนั้น ก่อนเลิกงาน 15 นาที"] --> B["ใส่งานที่จะทำ + รูปก่อนทำ"]
+ B --> C{"เจ้าของอนุมัติ?"}
+ C -- "ไม่อนุมัติ" --> X["เวลาหลังเลิกงานใช้ชดเชยสายเท่านั้น"]
+ C -- "อนุมัติ" --> D["ทำงาน แล้วส่งรูปหลังทำ"]
+ D --> E["ลงเวลาเลิกงาน"]
+ E --> F["สิ้นเดือน: เวลาส่วนเกินและ OT ชดเชยเวลาสายก่อน 1:1"]
+ F --> G["ส่วนที่เหลือจึงคิดเป็น OT"]</pre></div>
+    <div class="panel"><h2>ออกงานนอกสถานที่</h2><pre class="mermaid">flowchart TD
+ A["วางแผนออกเก็บในปฏิทิน: วันที่ พื้นที่ ผู้ขับ ร้าน อุปกรณ์"] --> B["ระบบเรียงลำดับร้านและแสดงแผนที่"]
+ B --> C["วันเดินทาง: เลือกแผน"]
+ C --> D["ผู้เดินทางนับอุปกรณ์"]
+ C --> E["ผู้เช็ครายการนับอุปกรณ์ (คนละคน)"]
+ D --> F{"ตัวเลขตรงกันทุกรายการ?"}
+ E --> F
+ F -- "ไม่ตรง" --> G["นับใหม่ แล้วส่งผลตรวจอีกครั้ง"]
+ G --> F
+ F -- "ตรง" --> H["ออกเดินทาง"]
+ H --> I["ถึงร้าน: เช็คอิน บันทึกพิกัด + รูป"]
+ I --> J{"ยังมีร้านในแผน?"}
+ J -- "มี" --> I
+ J -- "ไม่มี" --> K["กลับโรงงาน: เลขไมล์ + นับอุปกรณ์คืน"]
+ K --> L["จบงาน แผนเสร็จ"]</pre></div>
+    <div class="panel"><h2>ตรวจรถและซ่อมบำรุง</h2><pre class="mermaid">flowchart TD
+ A["วันที่ 10 / 20 / 30"] --> B{"ตรวจรถครบทุกคัน?"}
+ B -- "ยัง" --> C["แจ้งเตือนทุกคนทุกวัน"]
+ C --> B
+ B -- "ครบ" --> D{"พบข้อผิดปกติ?"}
+ D -- "ใช่" --> E["สร้างรายการแจ้งซ่อม (สีแดง)"]
+ F["ครบกำหนดตามเลขไมล์ / เดือน"] --> E
+ E --> G["ซ่อมเสร็จ บันทึกข้อมูล + รูป (สีเหลือง)"]
+ G --> H{"เจ้าของอนุมัติ?"}
+ H -- "อนุมัติ" --> I["สถานะเขียว ทุกคนเห็นประวัติ"]
+ H -- "ไม่อนุมัติ" --> E</pre></div>
+   </div>
+  </section>
+</main>
+<div class="toast" id="toast" hidden></div>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="config.js"></script>
+<script>
+// ================= utilities =================
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayStr=()=>ds(new Date());
+const addDays=(s,n)=>{const d=new Date(s+'T00:00');d.setDate(d.getDate()+n);return ds(d)};
+const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const mins=t=>{const[a,b]=String(t).split(':').map(Number);return a*60+b};
+function hm(m){m=Math.max(0,Math.round(m));return pad(Math.floor(m/60))+':'+pad(m%60)}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Number(n).toLocaleString('th-TH');
+const fmt1=n=>Number(n).toLocaleString('th-TH',{maximumFractionDigits:1});
+const thDate=s=>s?new Date(s+'T00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):'-';
+const thDateLong=s=>new Date(s+'T00:00').toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const thMonth=ym=>new Date(ym+'-01T00:00').toLocaleDateString('th-TH',{month:'long',year:'numeric'});
+const dur=m=>{m=Math.round(m);if(!m)return '0';const h=Math.floor(m/60),r=m%60;return (h?h+' ชม.':'')+(h&&r?' ':'')+(r?r+' นาที':'')};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function hav(a,b){const R=6371e3,r=x=>x*Math.PI/180;const dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng);const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function lev(a,b){a=[...a];b=[...b];const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function shrink(file,stamp,W=360){return new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,W/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);if(stamp){x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,c.height-22,c.width,22);x.fillStyle='#fff';x.font='12px sans-serif';x.fillText(stamp,6,c.height-7)}res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>res('');im.src=fr.result};fr.readAsDataURL(file)})}
+function dataURLtoBlob(u){const i=u.indexOf(',');const bin=atob(u.slice(i+1));const a=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)a[j]=bin.charCodeAt(j);return new Blob([a],{type:u.slice(5,u.indexOf(';'))})}
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2800)}
+const testMode=()=>false;
+
+// ================= reference data =================
+const PROVINCES='กรุงเทพมหานคร กระบี่ กาญจนบุรี กาฬสินธุ์ กำแพงเพชร ขอนแก่น จันทบุรี ฉะเชิงเทรา ชลบุรี ชัยนาท ชัยภูมิ ชุมพร เชียงราย เชียงใหม่ ตรัง ตราด ตาก นครนายก นครปฐม นครพนม นครราชสีมา นครศรีธรรมราช นครสวรรค์ นนทบุรี นราธิวาส น่าน บึงกาฬ บุรีรัมย์ ปทุมธานี ประจวบคีรีขันธ์ ปราจีนบุรี ปัตตานี พระนครศรีอยุธยา พะเยา พังงา พัทลุง พิจิตร พิษณุโลก เพชรบุรี เพชรบูรณ์ แพร่ ภูเก็ต มหาสารคาม มุกดาหาร แม่ฮ่องสอน ยโสธร ยะลา ร้อยเอ็ด ระนอง ระยอง ราชบุรี ลพบุรี ลำปาง ลำพูน เลย ศรีสะเกษ สกลนคร สงขลา สตูล สมุทรปราการ สมุทรสงคราม สมุทรสาคร สระแก้ว สระบุรี สิงห์บุรี สุโขทัย สุพรรณบุรี สุราษฎร์ธานี สุรินทร์ หนองคาย หนองบัวลำภู อ่างทอง อำนาจเจริญ อุดรธานี อุตรดิตถ์ อุทัยธานี อุบลราชธานี'.split(' ');
+const PROV_ALIAS={'กทม':'กรุงเทพมหานคร','กรุงเทพ':'กรุงเทพมหานคร','กรุงเทพฯ':'กรุงเทพมหานคร','อยุธยา':'พระนครศรีอยุธยา','โคราช':'นครราชสีมา','สุราษ':'สุราษฎร์ธานี','สุราษฎร์':'สุราษฎร์ธานี','ประจวบ':'ประจวบคีรีขันธ์','นครศรี':'นครศรีธรรมราช','อุบล':'อุบลราชธานี','อุดร':'อุดรธานี','ปากน้ำ':'สมุทรปราการ','มหาชัย':'สมุทรสาคร','แม่กลอง':'สมุทรสงคราม','หาดใหญ่':'สงขลา','พัทยา':'ชลบุรี','ศรีราชา':'ชลบุรี','หัวหิน':'ประจวบคีรีขันธ์','สุพรรณ':'สุพรรณบุรี','กาญ':'กาญจนบุรี','ฉะเชิง':'ฉะเชิงเทรา','แปดริ้ว':'ฉะเชิงเทรา','ปราจีน':'ปราจีนบุรี','นนท์':'นนทบุรี','ปทุม':'ปทุมธานี'};
+const PROVC={'กรุงเทพมหานคร':[13.7563,100.5018],'นนทบุรี':[13.8621,100.5144],'ปทุมธานี':[14.0208,100.525],'สมุทรปราการ':[13.5991,100.5998],'สมุทรสาคร':[13.5475,100.2744],'สมุทรสงคราม':[13.4098,100.0023],'นครปฐม':[13.8199,100.0621],'ราชบุรี':[13.5283,99.8134],'ชลบุรี':[13.3611,100.9847],'พระนครศรีอยุธยา':[14.3532,100.5689],'สุพรรณบุรี':[14.4745,100.1177],'ฉะเชิงเทรา':[13.6904,101.0779],'เพชรบุรี':[13.1112,99.9399],'กาญจนบุรี':[14.0228,99.5328],'สระบุรี':[14.5289,100.9101],'ลพบุรี':[14.7995,100.6534],'นครนายก':[14.2069,101.2131],'ระยอง':[12.6814,101.2816]};
+const normTh=s=>String(s||'').replace(/^(จังหวัด|จ\.)\s*/,'').replace(/\s+/g,'').trim();
+function provMatch(q){q=normTh(q);if(!q)return{q};if(PROVINCES.includes(q))return{q,exact:q};if(PROV_ALIAS[q])return{q,fixed:PROV_ALIAS[q]};
+  const sc=PROVINCES.map(p=>{let d=lev(q,p);if(p.startsWith(q))d=Math.min(d,(p.length-q.length)*0.25);else if(p.includes(q)&&q.length>=3)d=Math.min(d,1+(p.length-q.length)*0.2);return{p,d}}).sort((a,b)=>a.d-b.d);
+  const lim=Math.max(2,Math.ceil([...q].length*0.45));const sug=sc.filter(x=>x.d<=lim).slice(0,3).map(x=>x.p);
+  return{q,sug,fixed:sug.length&&sc[0].d<=1.5&&(sc.length<2||sc[1].d-sc[0].d>=1)?sug[0]:null}}
+const PUNCH=[{k:'in',n:'เข้างาน'},{k:'lunch',n:'พักกลางวัน'},{k:'pm',n:'เริ่มงานบ่าย'},{k:'out',n:'เลิกงาน'}];
+const LEAVE_TYPES=[{k:'sick',n:'ลาป่วย',law:30},{k:'personal',n:'ลากิจ',law:3},{k:'annual',n:'ลาพักร้อน',law:6},{k:'doctor',n:'นัดแพทย์',quota:'sick',doc:true}];
+const ltName=k=>(LEAVE_TYPES.find(t=>t.k===k)||{n:k}).n, qKey=k=>(LEAVE_TYPES.find(t=>t.k===k)||{}).quota||k;
+const EQUIP=[{k:'peep',n:'ปี๊บ'},{k:'funnel',n:'กรวย'},{k:'ladle',n:'กระบวย'},{k:'scale',n:'ตาชั่ง'},{k:'lid',n:'ฝาปี๊บ'},{k:'pump',n:'ปั๊ม',sizes:['เล็ก','ใหญ่']},{k:'hose',n:'สายยาง',sizes:['1 นิ้ว','1.5 นิ้ว','2 นิ้ว']},{k:'clamp',n:'ตัวงับ'},{k:'plug',n:'ตัวอุด'},{k:'bout',n:'เบาท์',sizes:['เล็ก','ใหญ่']},{k:'ext',n:'ปลั๊กพ่วง'}];
+const CHECK=[
+ ['ของเหลว',['น้ำมันเครื่อง','น้ำหม้อน้ำ','น้ำมันเกียร์','น้ำมันเพาเวอร์','น้ำมันเบรก']],
+ ['ระบบเบรกและช่วงล่าง',['ผ้าเบรก / เบรก','ยาง (ดอกยาง แผล)','ลมยาง','โช๊คอัพ','แหนบ','ล้อล้น / ล้อส่าย']],
+ ['ไฟ',['ไฟหน้า','ไฟท้าย','ไฟเลี้ยว','ไฟเบรก']],
+ ['ตัวถัง',['กระจก (แตก/ร้าว)','ตู้ทึบ / กระบะ (เฉี่ยวชน)','กันชนหน้า','กันชนหลัง','ประตูซ้าย','ประตูขวา','กลอนประตูหลัง']],
+ ['อาการขณะขับ',['คันเร่งเหยียบไม่ขึ้น / รถไม่มีแรง','ควันเยอะ','เสียงดังเวลาเลี้ยว','เสียงผิดปกติอื่น ๆ']]];
+const VPHOTOS=['ด้านหน้า','ด้านซ้าย','ด้านขวา','ด้านหลัง','ในห้องโดยสาร (กล้องหน้ารถ)','ระดับน้ำมันเครื่อง','น้ำหม้อน้ำ'];
+const OCRIT=['ความรับผิดชอบ','ความปลอดภัยและดูแลรถ/อุปกรณ์','ความซื่อสัตย์ (บิล น้ำหนัก เงินสด)','การทำงานร่วมกันและเชื่อฟังคำสั่ง','ความสะอาดและการบริการลูกค้า'];
+const AUTO_TASK={in:'ลงเวลาเข้างาน',vcheck:'ตรวจรถตามรอบ (วันที่ 10 / 20 / 30)',depart:'ตรวจอุปกรณ์ตามแผน (ผู้เดินทางกับผู้เช็คตรงกัน) แล้วออกเดินทาง',checkin:'เช็คอินทุกร้านลูกค้าที่แวะ',fuel:'บันทึกการเติมน้ำมันครบ 4 รูป (ถ้าเติม)',ret:'กลับโรงงาน นับอุปกรณ์คืน และเช็คเอาท์',out:'ลงเวลาเลิกงาน'};
+const HEAD_TASKS=['@in','ตรวจใบรับซื้อและเงินสดคงเหลือที่คนขับส่ง','บันทึกยอดรับซื้อน้ำมันประจำวันและลงบัญชี','ตรวจบิลเติมน้ำมันที่ระบบติดป้ายไม่ตรง','วางแผนเส้นทางและนัดหมายรับน้ำมันวันถัดไป','ติดตามรอบตรวจรถและรายการแจ้งซ่อมให้ปิดครบ','ตรวจงานประจำวันของพนักงานในแอป','สรุปงานประจำวันส่งเจ้าของ','@out'];
+function defaultTasks(p){const head=/head/i.test(p),drv=/ขับ|driver/i.test(p);if(drv&&head)return[...DRIVER_TASKS.slice(0,-1),'ตรวจงานประจำวันและรอบตรวจรถของทีม','สรุปงานประจำวันส่งเจ้าของ','@out'];if(drv)return DRIVER_TASKS;if(head)return['@in','ตรวจงานประจำวันของพนักงานในแอป','ติดตามรอบตรวจรถและรายการแจ้งซ่อมให้ปิดครบ','สรุปงานประจำวันส่งเจ้าของ','@out'];return['@in','@out']}
+const DRIVER_TASKS=['@in','@vcheck','ล้างและตรวจอุปกรณ์ให้พร้อมใช้','@depart','@checkin','ตรวจคุณภาพน้ำมัน ออกใบรับซื้อให้ร้านเซ็นทุกครั้ง','@fuel','@ret','ส่งน้ำมัน ใบรับซื้อ และเงินสดคงเหลือ','ทำความสะอาดรถและที่เก็บอุปกรณ์','@out'];
+
+function seed(){const t=todayStr();
+  return{
+    settings:{lat:13.7563,lng:100.5018,radius:100,grace:0,lunchMin:60,speedLimit:90,pin:'1234',altSatAnchor:'2026-11-07'},
+    emps:[
+      {id:'e0',name:'เจ้าของกิจการ',pos:'ผู้บริหาร',role:'owner'},
+      {id:'e1',name:'พิชญะ',pos:'พนักงานขับรถ',start:'10:00',end:'19:00',flex:false,ot:true,offRule:'alt',offBase:'sun',hired:'',status:'ทำงาน',contract:'',resign:''},
+      {id:'e2',name:'จตุพล',pos:'พนักงานขับรถ/ช่าง',start:'',end:'',flex:true,ot:false,offRule:'none',hired:'',status:'ทำงาน',contract:'',resign:''},
+      {id:'e3',name:'สมพร',pos:'พ่อบ้าน',start:'07:30',end:'18:00',flex:false,ot:true,offRule:'alt',offBase:'sat',hired:'',status:'ทำงาน',contract:'',resign:''},
+      {id:'e4',name:'ชนิษฐา',pos:'บัญชีและ Head Operation',start:'08:30',end:'17:30',flex:false,ot:true,offRule:'sunAltSat',hired:'',status:'ทำงาน',contract:'',resign:''},
+      {id:'e9',name:'(ตัวอย่าง) อดีตพนักงาน',pos:'พนักงานขับรถ',start:'07:30',end:'18:00',offRule:'none',hired:'2020-01-06',status:'ลาออก',contract:'สัญญาจ้าง_ตัวอย่าง.pdf',resign:'2025-06-30',example:true}],
+    quota:{'พนักงานขับรถ':{sick:30,personal:3,annual:6},'พนักงานขับรถ/ช่าง':{sick:30,personal:3,annual:6},'พ่อบ้าน':{sick:30,personal:3,annual:6},'บัญชีและ Head Operation':{sick:30,personal:3,annual:6}},
+    rules:{personalNotice:1,annualNotice:3,sickCertDays:3},
+    vehicles:[
+      {plate:'ผท-7811',type:'รถกระบะ',fuel:true,odo:0,last:{},notified:{}},
+      {plate:'บว-1940',type:'รถกระบะ',fuel:true,odo:0,last:{},notified:{}},
+      {plate:'รถสามล้อ',type:'รถสามล้อ (ไม่มีทะเบียน)',fuel:true,noPlate:true,odo:0,last:{},notified:{}}],
+    intervals:[
+      {k:'oil',n:'น้ำมันเครื่อง + ไส้กรองน้ำมันเครื่อง',km:10000,mo:6},
+      {k:'gear',n:'น้ำมันเกียร์',km:40000,mo:24},
+      {k:'brakeChk',n:'ตรวจความหนาผ้าเบรก',km:10000,mo:0,tip:'ตรวจพร้อมถ่ายน้ำมันเครื่อง'},
+      {k:'brakePad',n:'เปลี่ยนผ้าเบรก',km:30000,mo:0,tip:'เปลี่ยนก่อนกำหนดถ้าเหลือต่ำกว่า 3 มม.'},
+      {k:'brakeFluid',n:'น้ำมันเบรก',km:40000,mo:24},
+      {k:'tireRot',n:'สลับยาง + ตั้งศูนย์',km:10000,mo:0},
+      {k:'tire',n:'เปลี่ยนยาง',km:50000,mo:48,tip:'หรือดอกยางต่ำกว่า 1.6 มม. / ยางผลิตเกิน 5 ปี'},
+      {k:'coolant',n:'น้ำยาหม้อน้ำ',km:40000,mo:24},
+      {k:'power',n:'น้ำมันพาวเวอร์',km:40000,mo:24},
+      {k:'air',n:'ไส้กรองอากาศ',km:20000,mo:12},
+      {k:'battery',n:'ตรวจแบตเตอรี่',km:0,mo:12}],
+    taskDefs:{
+      'พนักงานขับรถ':DRIVER_TASKS,
+      'พนักงานขับรถ/ช่าง':[...DRIVER_TASKS.slice(0,-1),'ทำงานซ่อมที่ได้รับมอบหมาย และบันทึกในแท็บซ่อมบำรุง','@out'],
+      'พ่อบ้าน':['@in','เปิดประตูโรงงาน ตรวจไฟ น้ำ และกุญแจ','ทำความสะอาดสำนักงานและห้องน้ำ','เก็บคราบน้ำมันบนพื้นบริเวณถังและลานจอด','คัดแยกขยะ ถังเปล่า และผ้าเปื้อนน้ำมัน','บันทึกคนนอกและรถที่เข้าออก','ปิดไฟ ล็อกประตูและถังน้ำมันก่อนเลิกงาน','@out'],
+      'บัญชีและ Head Operation':HEAD_TASKS},
+    punches:{},leaves:[],ots:[],fixes:[],trips:[],customers:[],vchecks:[],repairs:[],fuels:[],noFuel:{},taskDone:{},roster:{},dayOv:{},kpi:{},log:[],
+    events:[
+      {id:'ev1',title:'(ตัวอย่าง) ประชุมประจำเดือน',type:'meeting',date:addDays(t,3),time:'16:00',who:'ทุกคน',note:'สรุปยอดรับซื้อ ผลประเมิน และแผนเส้นทาง',example:true},
+      {id:'ev3',title:'(ตัวอย่าง) วันหยุดวันพ่อแห่งชาติ',type:'holiday',date:'2026-12-05',time:'',who:'ทุกคน',note:'',example:true}]}}
+// ================= state =================
+let S=null, me=null, owner=false, pinAsk=false;
+const emp=id=>S.emps.find(e=>e.id===id)||{name:'-',pos:'-'};
+const staff=()=>S.emps.filter(e=>e.role!=='owner'&&e.status==='ทำงาน');
+const mine=x=>owner||x.emp===me;
+function notify(msg){S.log.unshift({id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ts:Date.now(),date:todayStr(),at:new Date().toLocaleString('th-TH'),msg})}
+const vByPlate=p=>S.vehicles.find(v=>v.plate===p);
+const plateSel=(id,fuelOnly,val)=>`<select id="${id}">${S.vehicles.filter(v=>!fuelOnly||v.fuel).map(v=>`<option value="${esc(v.plate)}" ${v.plate===val?'selected':''}>${esc(v.plate)}${v.noPlate?'':' · '+esc(v.type)}</option>`).join('')}</select>`;
+function lastOdo(plate){const v=vByPlate(plate)||{};let o=v.odo||0;S.fuels.forEach(f=>{if(f.plate===plate&&f.odo>o)o=f.odo});S.trips.forEach(t=>{if(t.plate===plate&&t.m1>o)o=t.m1});return o}
+
+// ================= work schedule =================
+const shiftText=e=>e.flex?'เวลาเข้างานยืดหยุ่น':`${e.start}–${e.end} น.`;
+function offDayFor(e,ym){const o=S.roster[e.id+'|'+ym];if(o)return o;const[y,m]=ym.split('-').map(Number);const base=e.offBase||'sun';return (y*12+m)%2===0?base:(base==='sun'?'sat':'sun')}
+function satAltOff(date){const w=Math.round((new Date(date+'T00:00')-new Date(S.settings.altSatAnchor+'T00:00'))/(7*864e5));return ((w%2)+2)%2===0}
+function isOff(e,date){if(e.role==='owner'||e.offRule==='none')return false;
+  if(S.events.some(x=>x.type==='holiday'&&x.date===date))return true;
+  const ov=S.dayOv[e.id+'|'+date];if(ov)return ov==='off';
+  const dow=new Date(date+'T00:00').getDay();
+  if(e.offRule==='sunAltSat')return dow===0||(dow===6&&satAltOff(date));
+  if(e.offRule==='pick1'){if(date>=todayStr()||(S.punches[e.id+'|'+date]||{}).in)return false;for(let d=addDays(date,-dow);d<date;d=addDays(d,1)){if(!(S.punches[e.id+'|'+d]||{}).in&&!S.leaves.some(l=>l.emp===e.id&&l.status==='อนุมัติ'&&l.from<=d&&l.to>=d)&&!S.events.some(x=>x.type==='holiday'&&x.date===d))return false}return true}
+  const off=offDayFor(e,date.slice(0,7));return (off==='sun'&&dow===0)||(off==='sat'&&dow===6)}
+const offRuleText=e=>e.offRule==='pick1'?'หยุดสัปดาห์ละ 1 วัน เลือกวันเอง (วันแรกที่ไม่สแกนในสัปดาห์นับเป็นวันหยุด)':e.offRule==='none'?'ไม่มีวันหยุดประจำ (วันไหนไม่สแกน = ไม่มา)':e.offRule==='sunAltSat'?'หยุดทุกวันอาทิตย์ และวันเสาร์เว้นเสาร์':`หยุดสัปดาห์ละ 1 วัน สลับเสาร์/อาทิตย์รายเดือน (เดือนนี้หยุดวัน${offDayFor(e,todayStr().slice(0,7))==='sun'?'อาทิตย์':'เสาร์'})`;
+function dayCalc(e,date){const p=S.punches[e.id+'|'+date]||{},t=todayStr();
+  const lv=S.leaves.find(l=>l.emp===e.id&&l.status==='อนุมัติ'&&l.from<=date&&l.to>=date);
+  const off=isOff(e,date);const r={date,p,off,leave:lv,late:0,extra:0,ot:0,worked:0,status:''};
+  if(p.in&&p.out)r.worked=mins(p.out.time)-mins(p.in.time)-(p.lunch&&p.pm?Math.max(0,mins(p.pm.time)-mins(p.lunch.time)):0);
+  if(e.flex){r.status=p.in?'present':date<t?'notcome':date===t?'pending':'future';return r}
+  if(!p.in){r.status=lv?'leave':off?'off':date<t?'absent':date===t?'pending':'future';return r}
+  r.status='present';
+  if(!off){r.late=Math.max(0,mins(p.in.time)-mins(e.start)-(S.settings.grace||0));if(p.lunch&&p.pm)r.late+=Math.max(0,mins(p.pm.time)-mins(p.lunch.time)-S.settings.lunchMin)}
+  if(p.out){const after=off?r.worked:Math.max(0,mins(p.out.time)-mins(e.end));const ot=S.ots.find(o=>o.emp===e.id&&o.date===date&&o.status==='approved'&&o.after);
+    if(ot&&e.ot)r.ot=after;else r.extra=after}
+  return r}
+function monthCalc(e,ym){const t=todayStr();const[y,m]=ym.split('-').map(Number);const n=new Date(y,m,0).getDate();
+  const R={days:[],present:0,absent:0,leave:0,off:0,late:0,lateDays:0,extra:0,ot:0};
+  for(let d=1;d<=n;d++){const date=ym+'-'+pad(d);if(date>t)break;const c=dayCalc(e,date);R.days.push(c);
+    if(c.status==='present')R.present++;if(c.status==='absent')R.absent++;if(c.status==='leave')R.leave++;if(c.status==='off')R.off++;
+    R.outside=(R.outside||0)+PUNCH.filter(x=>c.p[x.k]&&c.p[x.k].outside).length;R.late+=c.late;if(c.late)R.lateDays++;R.extra+=c.extra;R.ot+=c.ot}
+  let left=R.late;R.fromExtra=Math.min(R.extra,left);left-=R.fromExtra;R.fromOT=Math.min(R.ot,left);left-=R.fromOT;R.short=left;R.otPaid=R.ot-R.fromOT;return R}
+const ptime=v=>v?v.time+(v.outside?` <span class="chip warn" title="ห่างโรงงาน ${v.dist?fmt1(v.dist/1000)+' กม.':''}">นอกพื้นที่${v.dist?' '+fmt1(v.dist/1000)+' กม.':''}</span>`:''):'–';
+const stChip={present:'<span class="chip ok">มาทำงาน</span>',absent:'<span class="chip bad">ขาดงาน</span>',leave:'<span class="chip mut">ลา</span>',off:'<span class="chip mut">วันหยุด</span>',pending:'<span class="chip warn">ยังไม่เข้างาน</span>',notcome:'<span class="chip mut">ไม่มา</span>',future:''};
+
+// ================= examples (clearly marked) =================
+function simGPS(prov,r){const c=PROVC[prov];if(c)return{lat:c[0]+(r()-.5)*.06,lng:c[1]+(r()-.5)*.06};const a=r()*Math.PI*2,km=150+r()*250;return{lat:S.settings.lat+Math.cos(a)*km/111,lng:S.settings.lng+Math.sin(a)*km/108}}
+function genSpeeds(dist,driveMin,r){const n=Math.max(2,Math.ceil(driveMin/5));let a=[];for(let i=0;i<n;i++){const ph=i/n;const city=ph<0.12||ph>0.88||r()<0.2;a.push(city?22+r()*30:62+r()*30)}const raw=a.reduce((s,v)=>s+v*5/60,0);return a.map(v=>Math.round(v*dist/raw))}
+const tripDist=t=>t.m1&&t.m0&&t.m1>t.m0?t.m1-t.m0:Math.round(t.km||0);
+function simSpeeds(t){const d=tripDist(t);if(!d)return;const r=rng(Math.round(d*1000)+t.stops.length);t.driveMin=Math.max(10,Math.round(d/52*60));t.speeds=genSpeeds(d,t.driveMin,r);t.maxSpd=Math.max(...t.speeds);t.avgSpd=Math.round(d/(t.driveMin/60));t.sim=true}
+function upsertCustomer(name,prov,gps,date){const n=normTh(name).toLowerCase();let c=S.customers.find(x=>normTh(x.name).toLowerCase()===n);
+  if(!c){c={id:'c'+Date.now()+Math.floor(Math.random()*999),name:name.trim(),prov,lat:gps.lat,lng:gps.lng,visits:0,first:date,by:me};S.customers.push(c)}
+  if(!hasXY(c)&&gps){c.lat=gps.lat;c.lng=gps.lng}c.visits++;c.last=date;if(!c.prov)c.prov=prov;return c}
+function genExamples(){const r=rng(20261126),t=todayStr(),f=S.settings;
+  const shops=['ร้านข้าวมันไก่ป้าแดง','ร้านก๋วยเตี๋ยวเรือ','ร้านไก่ทอดหาดใหญ่','โรงแรมริเวอร์','ครัวคุณหน่อย','ร้านหมูกระทะ','ตลาดสดเทศบาล','ร้านข้าวแกง'];
+  const pv=['นครปฐม','ราชบุรี','ชลบุรี','พระนครศรีอยุธยา','สุพรรณบุรี','ฉะเชิงเทรา','สมุทรสาคร','กาญจนบุรี'];
+  shops.forEach((s,i)=>{const p=pv[i%pv.length],g=simGPS(p,r);S.customers.push({id:'cx'+i,name:'(ตัวอย่าง) '+s,prov:p,lat:g.lat,lng:g.lng,visits:0,first:addDays(t,-40),example:true})});
+  const odo={'ผท-7811':85000,'บว-1940':152000},since={'ผท-7811':0,'บว-1940':0};
+  Object.keys(odo).forEach(pl=>S.fuels.push({emp:'e1',plate:pl,date:addDays(t,-16),time:'17:10',l:55,b:1787.5,ppl:32.5,odo:odo[pl],kml:0,st:'(ตัวอย่าง) ปตท.',src:'ai',edited:[],flags:[],example:true}));
+  for(let i=14;i>=1;i--){const d=addDays(t,-i);if(new Date(d+'T00:00').getDay()===0)continue;
+    [['e1','ผท-7811'],['e2','บว-1940']].forEach(([eid,pl],j)=>{if(j===1&&r()<0.4)return;
+      const ns=1+Math.floor(r()*3),stops=[],used=new Set();
+      for(let k=0;k<ns;k++){let c,g=0;do{c=S.customers[Math.floor(r()*shops.length)];g++}while(used.has(c.id)&&g<20);used.add(c.id);c.visits++;c.last=d;stops.push({cust:c.name,custId:c.id,prov:c.prov,lat:c.lat,lng:c.lng,img:'',gpsSim:true})}
+      const pts=[f,...stops,f];let m=0;for(let k=1;k<pts.length;k++)m+=hav(pts[k-1],pts[k]);const km=Math.max(20,Math.round(m/1000*1.25));
+      const st=(eid==='e1'?600:450)+Math.floor(r()*30),driveMin=Math.round(km/52*60),sp=genSpeeds(km,driveMin,r);let tc=st;
+      stops.forEach(s=>{tc+=Math.round(driveMin/(ns+1));s.time=hm(tc);tc+=25});
+      const eq={peep:{on:true,q:20+Math.floor(r()*10)},funnel:{on:true,q:2},ladle:{on:true,q:2},scale:{on:true,q:1},lid:{on:true,q:20},pump:{on:true,s:{'เล็ก':1}},hose:{on:true,s:{'1.5 นิ้ว':1}}};
+      const tr={id:'tx'+i+j,emp:eid,date:d,start:hm(st),end:hm(st+driveMin+ns*25),plate:pl,stops,plan:[],km,driveMin,speeds:sp,maxSpd:Math.max(...sp),avgSpd:Math.round(km/(driveMin/60)),sim:true,example:true,eqOut:eq,eqBack:JSON.parse(JSON.stringify(eq)),eqPhotos:[],eqDiff:[]};
+      tr.m0=odo[pl];odo[pl]+=km;tr.m1=odo[pl];since[pl]+=km;S.trips.push(tr);
+      if(since[pl]>=420){const kml=9.6+r()*1.4,l=+(since[pl]/kml).toFixed(2);S.fuels.push({emp:eid,plate:pl,date:d,time:tr.end,l,b:+(l*32.5).toFixed(2),ppl:32.5,odo:odo[pl],kml:since[pl]/l,st:'(ตัวอย่าง) '+['ปตท.','บางจาก','พีที'][Math.floor(r()*3)]+' '+stops[stops.length-1].prov,src:'ai',edited:[],flags:[],example:true});since[pl]=0}})}
+  // punches for this month
+  const ym=t.slice(0,7);S.emps.filter(e=>!e.example&&e.role!=='owner').forEach(e=>{for(let d=1;;d++){const date=ym+'-'+pad(d);if(date>=t)break;
+    if(e.flex){if(r()<0.85){const a=420+Math.floor(r()*120);S.punches[e.id+'|'+date]={in:{time:hm(a),ex:true},lunch:{time:'12:00',ex:true},pm:{time:'13:00',ex:true},out:{time:hm(a+540+Math.floor(r()*60)),ex:true}}}continue}
+    if(isOff(e,date))continue;if(e.id==='e3'&&d===5)continue;
+    const s=mins(e.start),en=mins(e.end),late=r()<0.25?5+Math.floor(r()*25):-Math.floor(r()*12),ls=720+Math.floor(r()*10);
+    S.punches[e.id+'|'+date]={in:{time:hm(s+late),ex:true},lunch:{time:hm(ls),ex:true},pm:{time:hm(ls+60+(r()<0.1?10:0)),ex:true},out:{time:hm(en+(r()<0.35?15+Math.floor(r()*50):Math.floor(r()*6))),ex:true}}}});
+  const d1=Object.keys(S.punches).filter(k=>k.startsWith('e1|')).sort().slice(-3,-1);
+  d1.forEach((k,i)=>{const date=k.split('|')[1];const p=S.punches[k];p.out.time=hm(mins('19:00')+60+i*30);S.ots.push({id:'ox'+i,emp:'e1',date,task:'(ตัวอย่าง) ล้างถังและจัดสต็อกปี๊บ',before:'',after:'(ตัวอย่าง)',reqAt:'18:30',status:'approved',example:true})});
+  S.leaves.push({id:'lx1',emp:'e3',type:'doctor',from:addDays(t,9),to:addDays(t,9),days:0.5,half:'am',reason:'(ตัวอย่าง) นัดตรวจติดตามผล',doc:'',status:'รออนุมัติ',at:t,example:true});
+  // inspections & repairs
+  const cr=currentRound(t),pr=prevRound(cr);
+  S.vchecks.push({id:'vx1',emp:'e1',plate:'ผท-7811',date:cr,time:'10:20',nPhoto:7,bad:[],note:'',odo:lastOdo('ผท-7811'),example:true});
+  S.vchecks.push({id:'vx2',emp:'e2',plate:'บว-1940',date:pr,time:'08:05',nPhoto:7,bad:['ไฟเลี้ยว'],note:'(ตัวอย่าง) ไฟเลี้ยวขวาไม่ติด',odo:lastOdo('บว-1940')-600,example:true});
+  S.repairs.push({id:'rx1',plate:'บว-1940',title:'ไฟเลี้ยว',source:'ตรวจรถ',status:'open',reportBy:'e2',reportAt:pr,note:'(ตัวอย่าง) ไฟเลี้ยวขวาไม่ติด',example:true});
+  S.repairs.push({id:'rx2',plate:'ผท-7811',title:'เปลี่ยนผ้าเบรกหน้า',source:'แจ้งซ่อม',status:'pending',reportBy:'e1',reportAt:addDays(t,-4),note:'(ตัวอย่าง) เบรกมีเสียง',fix:{by:'e2',date:addDays(t,-2),odo:lastOdo('ผท-7811')-300,shop:'(ตัวอย่าง) อู่ช่างเอก',cost:1200,detail:'เปลี่ยนผ้าเบรกหน้าทั้งคู่',img:''},example:true});
+  S.repairs.push({id:'rx3',plate:'บว-1940',title:'ปะยางหลังซ้าย',source:'แจ้งซ่อม',status:'done',reportBy:'e2',reportAt:addDays(t,-12),note:'(ตัวอย่าง) ยางรั่ว',fix:{by:'e2',date:addDays(t,-12),odo:lastOdo('บว-1940')-900,shop:'(ตัวอย่าง) ร้านยางสมชาย',cost:150,detail:'ปะยางแบบสตีม',img:''},approvedAt:addDays(t,-11),example:true});
+  S.fuels.sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))}
+function clearExamples(){S.customers=S.customers.filter(x=>!x.example);S.trips=S.trips.filter(x=>!x.example);S.fuels=S.fuels.filter(x=>!x.example);S.ots=S.ots.filter(x=>!x.example);S.leaves=S.leaves.filter(x=>!x.example);S.vchecks=S.vchecks.filter(x=>!x.example);S.repairs=S.repairs.filter(x=>!x.example);S.events=S.events.filter(x=>!x.example);S.emps=S.emps.filter(x=>!x.example);
+  Object.keys(S.punches).forEach(k=>{const p=S.punches[k];Object.keys(p).forEach(x=>{if(p[x].ex)delete p[x]});if(!Object.keys(p).length)delete S.punches[k]})}
+
+// ================= inspection rounds =================
+function roundDates(y,m){const last=new Date(y,m+1,0).getDate();return[10,20,Math.min(30,last)].map(d=>ds(new Date(y,m,d)))}
+function currentRound(t=todayStr()){const d=new Date(t+'T00:00');let rs=roundDates(d.getFullYear(),d.getMonth()).filter(x=>x<=t);if(!rs.length){rs=roundDates(d.getFullYear(),d.getMonth()-1)}return rs[rs.length-1]}
+function prevRound(r){return currentRound(addDays(r,-1))}
+function nextRound(t=todayStr()){const d=new Date(t+'T00:00');const rs=[...roundDates(d.getFullYear(),d.getMonth()),...roundDates(d.getFullYear(),d.getMonth()+1)];return rs.find(x=>x>t)}
+const roundCheck=(plate,due)=>S.vchecks.find(c=>c.plate===plate&&c.date>=addDays(due,-2)&&c.date<=todayStr());
+const pendingInspections=()=>{const due=currentRound();return S.vehicles.filter(v=>!roundCheck(v.plate,due))};
+
+// ================= maintenance =================
+function maintStatus(v,it){const L=(v.last||{})[it.k]||{};const hasO=L.odo!==''&&L.odo!=null,hasD=!!L.date;let rem=null,nextOdo=null,nextDate=null,days=null;
+  if(it.km&&hasO){nextOdo=+L.odo+it.km;rem=nextOdo-(v.odo||0)}
+  if(it.mo&&hasD){const d=new Date(L.date+'T00:00');d.setMonth(d.getMonth()+it.mo);nextDate=ds(d);days=Math.round((d-new Date(todayStr()+'T00:00'))/864e5)}
+  if(rem==null&&days==null)return{st:'none',rem,days,nextOdo,nextDate};
+  const over=(rem!=null&&rem<0)||(days!=null&&days<0),soon=!over&&((rem!=null&&rem<=1000)||(days!=null&&days<=30));
+  return{st:over?'over':soon?'soon':'ok',rem,nextOdo,nextDate,days}}
+function dueText(r){const p=[];if(r.rem!=null)p.push(r.rem<0?'เลย '+fmt(-r.rem)+' กม.':'อีก '+fmt(r.rem)+' กม.');if(r.days!=null)p.push(r.days<0?'เลย '+(-r.days)+' วัน':'อีก '+r.days+' วัน');return p.join(' / ')}
+const every=it=>[it.km?fmt(it.km)+' กม.':'',it.mo?it.mo+' เดือน':''].filter(Boolean).join(' / ');
+function updateOdo(plate,odo){const v=vByPlate(plate);if(!v||!odo)return;if(odo>(v.odo||0))v.odo=odo;
+  v.notified=v.notified||{};S.intervals.forEach(it=>{const r=maintStatus(v,it);if(r.st==='soon'||r.st==='over'){const key=r.st+'|'+(r.nextOdo||'')+'|'+(r.nextDate||'');if(v.notified[it.k]!==key){v.notified[it.k]=key;notify(`ครบกำหนดบำรุงรักษา ${v.plate}: ${it.n} (${dueText(r)})`)}}})}
+
+// ================= in-app camera (live only) =================
+const shots={};let camStream=null,camDenied=false;const MAX_AGE=120000;
+function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}}
+function camBox(id,facing,cls='',allowUp=true){const s=shots[id];return `<div><div class="cam ${cls} ${facing==='user'?'mirror':''}" id="cam_${id}"><video playsinline muted hidden></video>${s?`<img src="${s}" alt="รูปที่ถ่าย">`:'<div class="cam-empty">ยังไม่ได้ถ่ายรูป</div>'}</div>
+<div class="row" style="gap:6px"><button class="btn ghost sm" type="button" id="cambtn_${id}">${s?'ถ่ายใหม่':'เปิดกล้องถ่ายรูป'}</button>${allowUp?`<label class="btn ghost sm" style="flex-direction:row;color:var(--brand)">เลือกรูปจากเครื่อง<input type="file" accept="image/*" hidden id="camup_${id}"></label>`:''}</div><input type="file" accept="image/*" capture="${facing}" hidden id="camfile_${id}"></div>`}
+function bindCam(id,onShot){const box=$('#cam_'+id);if(!box)return;const btn=$('#cambtn_'+id),fi=$('#camfile_'+id),vid=box.querySelector('video'),facing=fi.getAttribute('capture');
+  const stamp=()=>new Date().toLocaleString('th-TH')+' · '+emp(me).name;const clear=()=>box.querySelectorAll('img,.cam-empty').forEach(n=>n.remove());
+  const show=u=>{shots[id]=u;clear();const im=new Image();im.src=u;im.alt='รูปที่ถ่าย';box.appendChild(im);btn.textContent='ถ่ายใหม่';toast('ถ่ายรูปแล้ว');onShot&&onShot(u)};
+  btn.onclick=async()=>{
+    if(camStream&&!vid.hidden&&vid.videoWidth){const c=document.createElement('canvas'),sc=480/Math.max(vid.videoWidth,vid.videoHeight);c.width=Math.round(vid.videoWidth*sc);c.height=Math.round(vid.videoHeight*sc);const x=c.getContext('2d');
+      if(facing==='user'){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(vid,0,0,c.width,c.height);x.setTransform(1,0,0,1,0,0);x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,c.height-22,c.width,22);x.fillStyle='#fff';x.font='12px sans-serif';x.fillText(stamp(),6,c.height-7);
+      stopCam();vid.hidden=true;show(c.toDataURL('image/jpeg',.72));return}
+    if(!camDenied&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){try{stopCam();camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});vid.srcObject=camStream;clear();vid.hidden=false;await vid.play();btn.textContent='กดเพื่อถ่าย';return}catch(e){camDenied=true;stopCam()}}
+    fi.click()};
+  const up=$('#camup_'+id);if(up)up.onchange=async e=>{const f=e.target.files[0];up.value='';if(!f)return;stopCam();vid.hidden=true;show(await shrink(f,stamp()))};
+  fi.onchange=async e=>{const f=e.target.files[0];fi.value='';if(!f)return;if(Date.now()-f.lastModified>MAX_AGE)return toast('รูปนี้ไม่ได้ถ่ายตอนนี้ กรุณาถ่ายใหม่ด้วยกล้อง');show(await shrink(f,stamp()))}}
+
+// ================= province & customer lookup =================
+function provBox(id,val){return `<div class="ac"><input id="${id}" value="${esc(val||'')}" autocomplete="off" placeholder="พิมพ์ชื่อจังหวัด"><div class="pv" id="${id}_s"></div></div>`}
+function bindProv(id){const i=$('#'+id),s=$('#'+id+'_s');if(!i)return;
+  const show=(fix)=>{const r=provMatch(i.value);if(!r.q){s.innerHTML='';return}
+    if(r.exact){s.innerHTML='<span class="chip ok">ชื่อจังหวัดถูกต้อง</span>';return}
+    if(fix&&r.fixed){i.value=r.fixed;s.innerHTML=`<span class="chip ok">แก้เป็น “${esc(r.fixed)}” ให้แล้ว</span>`;return}
+    s.innerHTML=r.sug&&r.sug.length?`<span>หมายถึง</span>${r.sug.map(p=>`<button type="button" data-pv="${esc(p)}">${esc(p)}</button>`).join('')}`:'<span class="chip bad">ไม่พบจังหวัดนี้ ลองพิมพ์ใหม่</span>';
+    s.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{i.value=b.dataset.pv;show()})};
+  i.oninput=()=>show(false);i.onblur=()=>setTimeout(()=>show(true),150);if(i.value)show(false)}
+const provVal=id=>{const i=$('#'+id);const r=provMatch(i?i.value:'');return r.exact||null};
+function custMatches(q){const n=normTh(q).toLowerCase();if(!n)return[];return S.customers.map(c=>{const cn=normTh(c.name).toLowerCase().replace('(ตัวอย่าง)','');let d=cn.includes(n)?0:lev(n,cn.slice(0,n.length+1));return{c,d}}).filter(x=>x.d<=Math.max(1,Math.floor([...n].length*0.3))).sort((a,b)=>a.d-b.d||b.c.visits-a.c.visits).slice(0,6).map(x=>x.c)}
+function custBox(id,val){return `<div class="ac"><input id="${id}" value="${esc(val||'')}" autocomplete="off" placeholder="พิมพ์ชื่อร้าน / ลูกค้า ระบบช่วยค้นหา"><div class="acl" id="${id}_l" hidden></div></div>`}
+function bindCust(id,onPick){const i=$('#'+id),l=$('#'+id+'_l');if(!i)return;
+  i.oninput=()=>{const m=custMatches(i.value);if(!i.value.trim()){l.hidden=true;return}l.hidden=false;
+    l.innerHTML=m.map(c=>`<button type="button" data-c="${c.id}">${esc(c.name)} <span class="note">· ${esc(c.prov||'-')} · มาแล้ว ${c.visits} ครั้ง</span></button>`).join('')+(m.some(c=>normTh(c.name)===normTh(i.value))?'':`<div class="new">ลูกค้าใหม่: “${esc(i.value.trim())}” จะบันทึกพร้อมพิกัดตอนเช็คอิน</div>`);
+    l.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=S.customers.find(x=>x.id===b.dataset.c);i.value=c.name;l.hidden=true;onPick&&onPick(c)})};
+  i.onblur=()=>setTimeout(()=>{l.hidden=true},200)}
+
+// ================= alerts strip =================
+function alertBar(){const out=[];const pend=pendingInspections(),due=currentRound(),nx=nextRound();
+  if(pend.length)out.push(`<div class="abar bad"><b>ถึงรอบตรวจรถวันที่ ${thDate(due)}</b> ยังไม่ตรวจ: ${pend.map(v=>esc(v.plate)).join(', ')} <a href="#vehicle">ตรวจรถ</a></div>`);
+  else if(nx&&addDays(todayStr(),2)>=nx)out.push(`<div class="abar info">รอบตรวจรถถัดไป ${thDate(nx)} (ตรวจล่วงหน้าได้ 2 วัน)</div>`);
+  if(owner){if(!S.settings.factorySet)out.push('<div class="abar bad">ยังไม่ได้ตั้งพิกัดโรงงาน พนักงานจะลงเวลาได้จากทุกที่ <a href="#owner" data-go-set>ไปตั้งค่า</a></div>');const n=S.leaves.filter(l=>l.status==='รออนุมัติ').length+S.ots.filter(o=>o.status==='pending').length+S.fixes.filter(f=>f.status==='pending').length+S.repairs.filter(r=>r.status==='pending').length;
+    if(n)out.push(`<div class="abar warn">มีรายการรออนุมัติ ${n} รายการ <a href="#owner" data-go-approve>ไปอนุมัติ</a></div>`)}
+  else{const ot=S.ots.find(o=>o.emp===me&&o.date===todayStr()&&o.status!=='rejected'&&!o.after);if(ot)out.push(`<div class="abar warn">OT วันนี้ ${ot.status==='approved'?'อนุมัติแล้ว':'รออนุมัติ'} ส่งรูปหลังทำก่อนเลิกงาน <a href="#leave">ส่งรูป</a></div>`)}
+  return out.join('')}
+// ================= views =================
+const V={};
+const tile=(n,v,cls='')=>`<div class="stat ${cls}"><b>${v}</b><span>${n}</span></div>`;
+function monthTiles(m,e){if(e.flex)return `<div class="stats">${tile('วันที่มาทำงาน',m.present)}${tile('วันที่ไม่มา',m.days.filter(d=>d.status==='notcome').length)}</div><p class="note">${esc(e.name)} เข้างานเวลาใดก็ได้ ไม่คิดสายและไม่มี OT วันไหนไม่สแกนถือว่าไม่มา</p>`;
+  return `<div class="stats">${tile('มาทำงาน (วัน)',m.present)}${tile('ขาดงาน (วัน)',m.absent,m.absent?'alarm':'')}${tile('ลา (วัน)',m.leave)}${tile('มาสายรวม',dur(m.late)||'0',m.late?'alarm':'')}${tile('ชดเชยแล้ว',dur(m.fromExtra+m.fromOT)||'0')}${tile('ยังต้องชดเชย',dur(m.short)||'0',m.short?'alarm':'good')}${e.ot?tile('OT ที่ได้',dur(m.otPaid)||'0'):''}</div>
+  <p class="note">เวลาสายต้องชดเชยให้ครบภายในเดือน: เวลาหลังเลิกงานและเวลา OT จะนำมาชดเชยสายก่อนแบบ 1:1 ส่วนที่เหลือจึงคิดเป็น OT</p>`}
+function dayRows(e,list){return `<div class="tbl"><table><tr><th>วันที่</th><th>เข้า</th><th>พัก</th><th>บ่าย</th><th>ออก</th><th>สถานะ</th><th class="num">สาย</th><th class="num">หลังเลิก</th><th class="num">OT</th></tr>
+  ${list.map(c=>`<tr><td>${thDate(c.date)}</td>${PUNCH.map(x=>`<td class="num">${ptime(c.p[x.k])}</td>`).join('')}<td>${stChip[c.status]||''}</td><td class="num">${c.late?c.late+' น.':''}</td><td class="num">${c.extra?c.extra+' น.':''}</td><td class="num">${c.ot?c.ot+' น.':''}</td></tr>`).join('')}</table></div>`}
+function blockers(){const t=todayStr(),out=[];
+  if(S.trips.some(x=>x.emp===me&&!x.end))out.push('ยังไม่เช็คเอาท์งานนอกสถานที่ <a href="#trip">ไปเช็คเอาท์</a>');
+  const n=fstate.emp===me?Object.keys(fstate.ph).length:0;
+  if(n>0&&n<4)out.push(`รูปเติมน้ำมันยังไม่ครบ (${n}/4) <a href="#fuel">ถ่ายให้ครบ</a>`);else if(n===4)out.push('ถ่ายรูปเติมน้ำมันครบแล้วแต่ยังไม่กดบันทึก <a href="#fuel">ไปบันทึก</a>');
+  const drove=S.trips.some(x=>x.emp===me&&x.date===t&&(vByPlate(x.plate)||{}).fuel);
+  if(drove&&!n&&!S.fuels.some(f=>f.emp===me&&f.date===t)&&!S.noFuel[me+'|'+t])out.push('วันนี้ใช้รถ ได้เติมน้ำมันไหม? <span class="row"><a class="btn sm" href="#fuel">เติม: ถ่ายรูปบันทึก</a><button class="btn sm ghost" id="nofuel">วันนี้ไม่ได้เติม</button></span>');
+  if(S.ots.some(o=>o.emp===me&&o.date===t&&(o.status==='pending'||o.status==='approved')&&!o.after))out.push('ยังไม่ส่งรูปหลังทำ OT <a href="#leave">ส่งรูป</a>');
+  return out}
+V.checkin=()=>{
+  if(owner){const t=todayStr();return `<div class="panel"><div><h1>ลงเวลาวันนี้</h1><p class="sub">${thDateLong(t)} · ดูสรุปรายเดือนในแท็บผู้บริหาร</p></div>
+    <div class="tbl"><table><tr><th>ชื่อ</th><th>เวลางาน</th>${PUNCH.map(x=>`<th>${x.n}</th>`).join('')}<th>สถานะ</th><th class="num">สาย</th></tr>
+    ${staff().map(e=>{const c=dayCalc(e,t);return `<tr><td>${esc(e.name)}</td><td>${shiftText(e)}</td>${PUNCH.map(x=>`<td class="num">${ptime(c.p[x.k])}</td>`).join('')}<td>${c.off&&!c.p.in?stChip.off:stChip[c.status]||''}</td><td class="num">${c.late?c.late+' น.':''}</td></tr>`}).join('')}</table></div></div>`}
+  const e=emp(me),t=todayStr(),p=S.punches[me+'|'+t]||{},idx=PUNCH.findIndex(x=>!p[x.k]),ia=inAreaNow();
+  const bl=idx===3?blockers():[];const m=monthCalc(e,t.slice(0,7));
+  return `<div class="grid two"><div class="panel">
+   <div><h1>ลงเวลา</h1><p class="sub">${esc(e.name)} · ${esc(e.pos)} · เวลางาน ${shiftText(e)}</p></div>
+   <div class="clock" id="clk">${nowHM()}</div>
+   ${isOff(e,t)?'<div class="geo">วันนี้เป็นวันหยุดของคุณ ถ้ามาทำงาน เวลาที่ทำจะนำไปชดเชยเวลาสาย</div>':''}
+   ${geoBox()}
+   ${idx>=0?`<div><div class="lbl">ถ่ายรูปหน้า ด้วยกล้องในแอปเท่านั้น (เลือกรูปจากคลังภาพไม่ได้)</div>${camBox('selfie','user','',false)}</div>`:''}
+   ${bl.length?`<div class="blk"><b>ยังลงเวลาเลิกงานไม่ได้</b>${bl.map(b=>`<div>${b}</div>`).join('')}</div>`:''}
+   <div class="punch">${PUNCH.map((x,i)=>{const v=p[x.k];return `<button class="pbtn ${v?'done':i===idx?'next':''}" data-p="${x.k}" ${v||i!==idx||(i===3&&bl.length)?'disabled':''}><b>${i+1}. ${x.n}</b><span>${v?v.time+(v.fix?' · แก้ไขเวลา':'')+(v.outside?' · นอกพื้นที่':''):i===idx?'กดเพื่อบันทึก':'—'}</span></button>`}).join('')}</div>
+   ${!gps&&S.settings.factorySet?'<p class="note" style="color:var(--bad)">รอสัญญาณ GPS ก่อนลงเวลา</p>':!ia?'<p class="note" style="color:var(--warn)">อยู่นอกพื้นที่โรงงาน ลงเวลาได้ (เช่น ทำงานนอกโรงงาน) แต่รายงานจะแสดงว่า “นอกพื้นที่”</p>':''}
+  </div>
+  <div class="panel"><h2>เวลาของฉัน · ${thMonth(t.slice(0,7))}</h2>${monthTiles(m,e)}<h3>7 วันล่าสุด</h3>${dayRows(e,m.days.slice(-7).reverse())}</div></div>`};
+V.checkin.bind=()=>{if(owner)return;
+  bindCam('selfie');
+  const nf=$('#nofuel');if(nf)nf.onclick=()=>{S.noFuel[me+'|'+todayStr()]=true;save();toast('บันทึกว่าวันนี้ไม่ได้เติมน้ำมัน');render()};
+  $$('[data-p]').forEach(b=>b.onclick=()=>{if(S.settings.factorySet&&(!gps||Date.now()-gps.t>120000))return toast('ยังหาตำแหน่ง GPS ไม่ได้ รอสักครู่');const outside=!inAreaNow(),dist=gps?Math.round(hav(gps,S.settings)):null;
+    if(!shots.selfie)return toast('ถ่ายรูปหน้าก่อนกดลงเวลา');if(b.dataset.p==='out'&&blockers().length)return toast('มีงานค้าง ยังเลิกงานไม่ได้');
+    const k=me+'|'+todayStr();S.punches[k]=S.punches[k]||{};const t=nowHM();S.punches[k][b.dataset.p]={time:t,img:shots.selfie,lat:gps?gps.lat:null,lng:gps?gps.lng:null,acc:gps?Math.round(gps.acc):null,outside,dist};delete shots.selfie;
+    const n=PUNCH.find(x=>x.k===b.dataset.p).n;const c=dayCalc(emp(me),todayStr());notify(`${emp(me).name} ${n} ${t} น.${b.dataset.p==='in'&&c.late?' (สาย '+c.late+' นาที)':''}${outside?' · นอกพื้นที่ ห่างโรงงาน '+fmt1(dist/1000)+' กม.':''}`);save();toast(n+' '+t+' น.'+(outside?' (นอกพื้นที่)':''));render()})};
+
+// ----- daily tasks -----
+function autoDone(k,eid,date){const t=S.trips.filter(x=>x.emp===eid&&x.date===date),p=S.punches[eid+'|'+date]||{};
+  switch(k){case'in':return!!p.in;case'out':return!!p.out;case'depart':return t.length>0;case'checkin':return t.some(x=>x.stops.length);case'ret':return t.length>0&&t.every(x=>x.end);
+    case'fuel':return S.fuels.some(f=>f.emp===eid&&f.date===date)||!!S.noFuel[eid+'|'+date];case'vcheck':return S.vchecks.some(c=>c.emp===eid&&c.date===date)}return false}
+function taskList(e,date){const defs=S.taskDefs['@'+e.id]||S.taskDefs[e.pos]||['@in','@out'];const t=S.trips.filter(x=>x.emp===e.id&&x.date===date);const insp=pendingInspections().length>0||S.vchecks.some(c=>c.date===date);
+  return defs.map((d,i)=>{if(d[0]==='@'){const k=d.slice(1);if(['depart','checkin','ret','fuel'].includes(k)&&!t.length&&k!=='depart')return null;if(k==='vcheck'&&!insp)return null;return{key:k,text:AUTO_TASK[k],auto:true,done:autoDone(k,e.id,date)}}
+    return{key:'m'+i,text:d,auto:false,done:!!(S.taskDone[e.id+'|'+date]||{})['m'+i]}}).filter(Boolean)}
+V.tasks=()=>{const t=todayStr();
+  if(owner)return `<div class="stack"><div><h1>งานประจำวัน</h1><p class="sub">${thDateLong(t)} · รายการงานแยกตามตำแหน่ง แก้ไขได้ในแท็บผู้บริหาร</p></div>
+   <div class="grid two">${staff().map(e=>{const L=taskList(e,t),d=L.filter(x=>x.done).length;return `<div class="panel"><div class="row"><h2 style="flex:1">${esc(e.name)}</h2><span class="chip ${d===L.length?'ok':'warn'}">${d}/${L.length}</span></div><div class="bar"><i style="width:${L.length?d/L.length*100:0}%"></i></div>
+    <div>${L.map(x=>`<div class="task ${x.done?'done':''}"><input type="checkbox" disabled ${x.done?'checked':''} aria-label="${esc(x.text)}"><span class="t">${esc(x.text)}</span>${x.auto?'<span class="chip mut">อัตโนมัติ</span>':''}</div>`).join('')}</div></div>`}).join('')}</div></div>`;
+  const e=emp(me),L=taskList(e,t),d=L.filter(x=>x.done).length;
+  return `<div class="panel"><div class="row"><div style="flex:1;min-width:200px"><h1>งานประจำวัน</h1><p class="sub">${esc(e.name)} · ${esc(e.pos)} · ${thDateLong(t)}</p></div><span class="chip ${d===L.length?'ok':'warn'}">ทำแล้ว ${d}/${L.length}</span></div>
+   <div class="bar"><i style="width:${L.length?d/L.length*100:0}%"></i></div>
+   <div>${L.map(x=>`<div class="task ${x.done?'done':''}"><input type="checkbox" ${x.done?'checked':''} ${x.auto?'disabled':''} data-task="${x.key}" aria-label="${esc(x.text)}"><span class="t">${esc(x.text)}</span>${x.auto?'<span class="chip mut">ระบบติ๊กให้</span>':''}</div>`).join('')}</div>
+   <p class="note">รายการที่ติดป้าย “ระบบติ๊กให้” จะถูกติ๊กเองเมื่อทำในแอปครบ</p></div>`};
+V.tasks.bind=()=>{$$('[data-task]').forEach(c=>c.onchange=()=>{const k=me+'|'+todayStr();S.taskDone[k]=S.taskDone[k]||{};S.taskDone[k][c.dataset.task]=c.checked;save();render()})};
+
+// ----- collection plans (แผนออกเก็บ) · field trips · customers -----
+const EQ2=[{k:'ibcS',n:'IBC เล็ก',main:1},{k:'ibcL',n:'IBC ใหญ่',main:1},{k:'peep',n:'ปี๊บ',main:1},{k:'gallon',n:'แกลลอนเหลือง',main:1},{k:'pumpS',n:'ปั๊มเล็ก',main:1},{k:'pumpL',n:'ปั๊มใหญ่',main:1},
+  {k:'funnel',n:'กรวย'},{k:'ladle',n:'กระบวย'},{k:'scale',n:'ตาชั่ง'},{k:'lid',n:'ฝาปี๊บ'},{k:'hose1',n:'สายยาง 1 นิ้ว'},{k:'hose15',n:'สายยาง 1.5 นิ้ว'},{k:'hose2',n:'สายยาง 2 นิ้ว'},{k:'clamp',n:'ตัวงับ'},{k:'plug',n:'ตัวอุด'},{k:'boutS',n:'เบาท์เล็ก'},{k:'boutL',n:'เบาท์ใหญ่'},{k:'ext',n:'ปลั๊กพ่วง'}];
+const DEF_AREAS=['นครสวรรค์','กำแพงเพชร','พิจิตร','เพชรบูรณ์','ลพบุรี','สิงห์บุรี','ชัยนาท','อุทัยธานี','ตาก'];
+Object.assign(PROVC,{'นครสวรรค์':[15.7047,100.1372],'กำแพงเพชร':[16.4828,99.5227],'พิจิตร':[16.4419,100.3488],'เพชรบูรณ์':[16.419,101.1591],'สิงห์บุรี':[14.8936,100.3967],'ชัยนาท':[15.1852,100.1251],'อุทัยธานี':[15.3835,100.0246],'ตาก':[16.884,99.1258]});
+const areas=()=>S.areas&&S.areas.length?S.areas:DEF_AREAS;
+function areaOpts(sel,allProv){const a=areas();let h=a.map(x=>`<option ${x===sel?'selected':''}>${esc(x)}</option>`).join('');if(sel&&!a.includes(sel))h+=`<option selected>${esc(sel)}</option>`;
+  if(allProv)h+=`<optgroup label="จังหวัดอื่น">${PROVINCES.filter(p=>!a.includes(p)&&p!==sel).map(p=>`<option>${p}</option>`).join('')}</optgroup>`;return h}
+let tdraft=null;
+function eqText(eq,other){if(!eq)return '-';const a=[];Object.keys(eq).forEach(k=>{const v=eq[k],it=EQ2.find(x=>x.k===k);
+  if(typeof v==='number'){if(v>0)a.push((it?it.n:k)+' × '+v)}
+  else if(v&&v.on){const o=EQUIP.find(x=>x.k===k);if(o)a.push(o.sizes?o.n+' '+o.sizes.filter(s=>(v.s||{})[s]>0).map(s=>s+' × '+v.s[s]).join(', '):o.n+' × '+(v.q||0))}});
+  if(other&&other.trim())a.push('อื่น ๆ: '+other.trim());return a.join(' · ')||'-'}
+function eqInputs(pre,v){v=v||{};const row=it=>`<label>${it.n}<input data-eqi="${pre}|${it.k}" inputmode="numeric" value="${v[it.k]||''}" placeholder="0"></label>`;
+  return `<div class="eqgrid">${EQ2.filter(i=>i.main).map(row).join('')}</div><details ${EQ2.some(i=>!i.main&&v[i.k])?'open':''}><summary>อุปกรณ์อื่น (กรวย สายยาง ตาชั่ง ฯลฯ)</summary><div class="eqgrid">${EQ2.filter(i=>!i.main).map(row).join('')}</div></details>`}
+const readEq=pre=>{const o={};$$('[data-eqi]').forEach(i=>{const[p,k]=i.dataset.eqi.split('|');if(p!==pre)return;const n=Math.round(+i.value)||0;if(n>0)o[k]=n});return o};
+const custById=id=>S.customers.find(c=>c.id===id);
+const hasXY=c=>!!c&&c.lat!==''&&c.lat!=null&&isFinite(+c.lat)&&isFinite(+c.lng);
+function parseLatLng(t){t=String(t||'');const m=t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||t.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{2,3}\.\d{3,})/);if(!m)return null;const lat=+m[1],lng=+m[2];return Math.abs(lat)<=90&&Math.abs(lng)<=180?{lat,lng}:null}
+function newCustomer(name,prov){const c={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:name.trim(),prov:prov||'',lat:'',lng:'',visits:0,by:me,first:todayStr()};S.customers.push(c);return c}
+const hmTs=ts=>{const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())};
+
+// ---- plans ----
+const planById=id=>S.plans.find(p=>p.id===id);
+const empNames=ids=>(ids||[]).map(i=>emp(i).name).join(', ')||'ยังไม่ระบุผู้ขับ';
+const PST={planned:['mut','รอตรวจอุปกรณ์'],ready:['ok','อุปกรณ์ตรงกัน พร้อมออก'],departed:['warn','กำลังเดินทาง'],done:['ok','เสร็จแล้ว'],cancelled:['bad','ยกเลิก']};
+function checksMatch(p){const c=p.checks||{},a=c.trav,b=c.chk;if(!a||!b||a.by===b.by)return false;return EQ2.every(it=>(+(a.eq||{})[it.k]||0)===(+(b.eq||{})[it.k]||0))}
+function planStatus(p){if(['cancelled','done','departed'].includes(p.status))return p.status;return checksMatch(p)?'ready':'planned'}
+function planPts(p){return(p.custs||[]).map(x=>{const c=custById(x.cid)||{name:x.name};return{x,c,lat:+c.lat,lng:+c.lng,ok:hasXY(c)}})}
+function optimizePlan(p){const f={lat:S.settings.lat,lng:S.settings.lng},all=planPts(p),done=all.filter(a=>a.x.done),pts=all.filter(a=>a.ok&&!a.x.done),rest=all.filter(a=>!a.ok&&!a.x.done);
+  let cur=f,remain=pts.slice(),ord=[];while(remain.length){let bi=0,bd=Infinity;remain.forEach((q,i)=>{const d=hav(cur,q);if(d<bd){bd=d;bi=i}});cur=remain.splice(bi,1)[0];ord.push(cur)}
+  let imp=true,g=0;while(imp&&g++<200){imp=false;for(let i=0;i<ord.length-1;i++)for(let k=i+1;k<ord.length;k++){const a=i===0?f:ord[i-1],b=ord[i],c=ord[k],d=k===ord.length-1?f:ord[k+1];if(hav(a,c)+hav(b,d)<hav(a,b)+hav(c,d)-1){ord=ord.slice(0,i).concat(ord.slice(i,k+1).reverse(),ord.slice(k+1));imp=true}}}
+  p.custs=[...done,...ord,...rest].map(a=>a.x)}
+function planKm(p){const f={lat:S.settings.lat,lng:S.settings.lng};let d=0,cur=f;const pts=planPts(p).filter(a=>a.ok);pts.forEach(a=>{d+=hav(cur,a);cur=a});if(pts.length)d+=hav(cur,f);return d/1000*1.3}
+function gmapsLink(p){const f=S.settings.lat+','+S.settings.lng,w=planPts(p).filter(a=>a.ok&&!a.x.done).slice(0,9).map(a=>a.lat+','+a.lng);return w.length?`https://www.google.com/maps/dir/?api=1&origin=${f}&destination=${f}&waypoints=${encodeURIComponent(w.join('|'))}&travelmode=driving`:''}
+function newPlanForm(pre,date){return `<div class="stack" style="gap:10px"><div class="f2"><label>วันที่<input type="date" id="${pre}_date" value="${date}"></label><label>พื้นที่<select id="${pre}_area">${areaOpts(areas()[0])}</select></label></div>
+  <div class="lbl">ผู้ขับ</div><div class="row">${staff().map(e=>`<label style="flex-direction:row;align-items:center;gap:6px;color:var(--fg)"><input type="checkbox" data-npd="${pre}|${e.id}" ${!owner&&e.id===me?'checked':''}> ${esc(e.name)}</label>`).join('')}</div>
+  <div class="lbl">อุปกรณ์ที่จะใช้ (จำนวน) ผู้เตรียมรถจะตรวจนับและแก้ตามจริงอีกรอบ</div>${eqInputs(pre+'eq',{})}
+  <label>หมายเหตุ<input id="${pre}_note"></label><button class="btn" data-npcreate="${pre}" style="align-self:flex-start">สร้างแผน แล้วเพิ่มร้าน</button></div>`}
+function createPlanFrom(pre){const date=$('#'+pre+'_date').value;if(!date)return null;const drivers=$$('[data-npd]').filter(c=>c.dataset.npd.startsWith(pre+'|')&&c.checked).map(c=>c.dataset.npd.split('|')[1]);
+  const p={id:'pl'+Date.now().toString(36),date,area:$('#'+pre+'_area').value,drivers,custs:[],eqPlan:readEq(pre+'eq'),note:$('#'+pre+'_note').value.trim(),status:'planned',checks:{},tripIds:[],by:me,at:Date.now()};
+  S.plans.push(p);notify(`${owner?'เจ้าของ':emp(me).name} สร้างแผนออกเก็บ ${p.area} ${thDate(date)} (${empNames(drivers)})`);save();return p}
+const pickC={};
+function planEditor(p){const st=planStatus(p),[sc,sn]=PST[st],pts=planPts(p),noXY=pts.filter(a=>!a.ok).length,link=gmapsLink(p),lock=st==='done'||st==='cancelled';
+  return `<div class="panel"><div class="row"><div style="flex:1;min-width:200px"><h2>ออกเก็บ ${esc(p.area)} · ${thDate(p.date)}</h2><div class="note">ผู้ขับ: ${esc(empNames(p.drivers))}${p.note?' · '+esc(p.note):''}</div><div class="note">อุปกรณ์ตามแผน: ${esc(eqText(p.eqPlan||{}))}</div></div><span class="chip ${sc}">${sn}</span></div>
+   <div class="minimap" data-map="${p.id}"></div>
+   <div class="row"><span class="note" style="flex:1">${pts.length} ร้าน · ประมาณ ${fmt1(planKm(p))} กม. (ประมาณจากระยะเส้นตรง ไป–กลับโรงงาน)</span>${link?`<a class="btn sm ghost" href="${link}" target="_blank" rel="noopener">นำทางใน Google Maps</a>`:''}</div>
+   ${noXY?`<p class="note" style="color:var(--warn)">${noXY} ร้านยังไม่มีพิกัด จึงไม่อยู่บนแผนที่ ใส่พิกัดได้ในรายชื่อร้านค้าด้านล่าง หรือระบบบันทึกให้เองตอนเช็คอิน</p>`:''}
+   ${pts.length?`<ol class="plist">${pts.map((a,i)=>`<li class="${a.x.done?'done':''}"><span class="pn">${i+1}</span><div class="grow"><b>${esc(a.c.name||a.x.name)}</b> <span class="note">${esc(a.c.prov||'')}</span>${a.ok?'':' <span class="chip warn">ไม่มีพิกัด</span>'}${a.x.done?' <span class="chip ok">ถึงแล้ว</span>':''}</div>${lock?'':`<span class="row" style="gap:4px"><button class="btn sm ghost" data-pmv="${p.id}|${i}|-1" aria-label="เลื่อนขึ้น">↑</button><button class="btn sm ghost" data-pmv="${p.id}|${i}|1" aria-label="เลื่อนลง">↓</button><button class="btn sm ghost" data-prm="${p.id}|${i}" aria-label="ลบออกจากแผน">ลบ</button></span>`}</li>`).join('')}</ol>`:'<p class="note">ยังไม่มีร้านในแผนนี้</p>'}
+   ${lock?'':`<div class="row" style="align-items:flex-end"><div style="flex:1;min-width:200px">${custBox('pc_'+p.id,'')}</div><button class="btn sm" data-padd="${p.id}">เพิ่มเข้าแผน</button><button class="btn sm ghost" data-popt="${p.id}">จัดเส้นทางอัตโนมัติ</button></div>
+   <details><summary>แก้ไขแผน: วันที่ พื้นที่ ผู้ขับ อุปกรณ์ หมายเหตุ</summary><div class="stack" style="gap:10px;margin-top:8px">
+    <div class="f2"><label>วันที่<input type="date" data-pdate="${p.id}" value="${p.date}"></label><label>พื้นที่<select data-parea="${p.id}">${areaOpts(p.area)}</select></label></div>
+    <div class="lbl">ผู้ขับ</div><div class="row">${staff().map(e=>`<label style="flex-direction:row;align-items:center;gap:6px;color:var(--fg)"><input type="checkbox" data-pdrv="${p.id}|${e.id}" ${(p.drivers||[]).includes(e.id)?'checked':''}> ${esc(e.name)}</label>`).join('')}</div>
+    <div class="lbl">อุปกรณ์ตามแผน (จำนวน)</div>${eqInputs('peq'+p.id,p.eqPlan)}
+    <label>หมายเหตุ<input data-pnote="${p.id}" value="${esc(p.note||'')}"></label>
+    <div class="row"><button class="btn sm" data-psave="${p.id}">บันทึกแผน</button>${st==='planned'||st==='ready'?`<button class="btn sm ghost" data-pcancel="${p.id}" style="color:var(--bad);border-color:var(--bad)">ยกเลิกแผน</button>`:''}${owner?`<button class="btn sm ghost" data-pdel="${p.id}">ลบแผน</button>`:''}</div></div></details>`}</div>`}
+function bindPlanEditors(){
+  $$('[data-padd]').forEach(b=>{const id=b.dataset.padd;bindCust('pc_'+id,c=>{pickC[id]=c.id});b.onclick=()=>{const p=planById(id),inp=$('#pc_'+id),name=inp.value.trim();if(!name)return toast('พิมพ์ชื่อร้าน');
+    let c=pickC[id]&&custById(pickC[id]);if(!c||normTh(c.name)!==normTh(name))c=S.customers.find(x=>normTh(x.name)===normTh(name))||newCustomer(name,p.area);delete pickC[id];
+    if(p.custs.some(x=>x.cid===c.id))return toast('ร้านนี้อยู่ในแผนแล้ว');p.custs.push({cid:c.id,name:c.name});optimizePlan(p);save();toast('เพิ่ม '+c.name+' แล้ว');render()}});
+  $$('[data-pmv]').forEach(b=>b.onclick=()=>{const[id,i,d]=b.dataset.pmv.split('|'),p=planById(id),a=+i,c=a+(+d);if(c<0||c>=p.custs.length)return;[p.custs[a],p.custs[c]]=[p.custs[c],p.custs[a]];save();render()});
+  $$('[data-prm]').forEach(b=>b.onclick=()=>{const[id,i]=b.dataset.prm.split('|'),p=planById(id);p.custs.splice(+i,1);save();render()});
+  $$('[data-popt]').forEach(b=>b.onclick=()=>{optimizePlan(planById(b.dataset.popt));save();toast('จัดลำดับเส้นทางแล้ว');render()});
+  $$('[data-psave]').forEach(b=>b.onclick=()=>{const id=b.dataset.psave,p=planById(id);p.date=$(`[data-pdate="${id}"]`).value||p.date;p.area=$(`[data-parea="${id}"]`).value;
+    p.drivers=$$('[data-pdrv]').filter(c=>c.dataset.pdrv.startsWith(id+'|')&&c.checked).map(c=>c.dataset.pdrv.split('|')[1]);p.eqPlan=readEq('peq'+id);p.note=$(`[data-pnote="${id}"]`).value.trim();save();toast('บันทึกแผนแล้ว');render()});
+  $$('[data-pcancel]').forEach(b=>b.onclick=()=>{const p=planById(b.dataset.pcancel);p.status='cancelled';notify(`ยกเลิกแผนออกเก็บ ${p.area} ${thDate(p.date)}`);save();render()});
+  $$('[data-pdel]').forEach(b=>b.onclick=()=>{S.plans=S.plans.filter(p=>p.id!==b.dataset.pdel);if(tPlan===b.dataset.pdel)tPlan=null;if(planOpen===b.dataset.pdel)planOpen=null;save();render()});
+  $$('[data-npcreate]').forEach(b=>b.onclick=()=>{const p=createPlanFrom(b.dataset.npcreate);if(!p)return toast('เลือกวันที่');if(location.hash==='#calendar'){planOpen=p.id;calSel=p.date}else tPlan=p.id;toast('สร้างแผนแล้ว เพิ่มร้านได้เลย');render()})}
+const liveMaps=[];
+function drawMaps(){liveMaps.splice(0).forEach(m=>{try{m.remove()}catch(e){}});$$('[data-map]').forEach(el=>{const p=planById(el.dataset.map);if(!p)return;
+  if(!window.L){el.innerHTML='<p class="note" style="padding:12px">โหลดแผนที่ไม่ได้ ตรวจสอบอินเทอร์เน็ต</p>';return}
+  const f=[+S.settings.lat,+S.settings.lng],all=planPts(p),pts=all.filter(a=>a.ok),m=L.map(el,{scrollWheelZoom:false});liveMaps.push(m);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(m);
+  L.marker(f,{icon:L.divIcon({className:'mk mkf',html:'<b>โรงงาน</b>',iconSize:null})}).addTo(m);
+  all.forEach((a,i)=>{if(!a.ok)return;L.marker([a.lat,a.lng],{icon:L.divIcon({className:'mk'+(a.x.done?' done':''),html:`<b>${i+1}</b>`,iconSize:[26,26],iconAnchor:[13,13]})}).addTo(m).bindTooltip(esc(a.c.name),{permanent:pts.length<=8,direction:'top',offset:[0,-14],className:'mktip'})});
+  const line=[f,...pts.map(a=>[a.lat,a.lng]),f];if(pts.length){L.polyline(line,{color:'#C98B12',weight:3,dashArray:'6 6'}).addTo(m);m.fitBounds(L.latLngBounds(line).pad(0.15))}
+  else{const c=PROVC[p.area];m.setView(c||f,c?9:11)}})}
+
+// ---- two-person equipment check & departure ----
+let tPlan=null,tRole=null;const eqDraft={};
+function cmpTable(p){const c=p.checks||{},a=c.trav,b=c.chk,v=(o,k)=>o?(+(o.eq||{})[k]||0):null;
+  const rows=EQ2.filter(it=>(p.eqPlan||{})[it.k]||v(a,it.k)||v(b,it.k));if(!rows.length)return '<p class="note">ยังไม่มีรายการอุปกรณ์</p>';
+  return `<div class="tbl"><table><tr><th>อุปกรณ์</th><th class="num">แผน</th><th class="num">ผู้เดินทาง</th><th class="num">ผู้เช็ค</th><th></th></tr>${rows.map(it=>{const x=v(a,it.k),y=v(b,it.k);return `<tr><td>${it.n}</td><td class="num">${(p.eqPlan||{})[it.k]||0}</td><td class="num">${x==null?'–':x}</td><td class="num">${y==null?'–':y}</td><td>${x==null||y==null?'<span class="chip mut">รอ</span>':x===y?'<span class="chip ok">ตรง</span>':'<span class="chip bad">ไม่ตรง</span>'}</td></tr>`}).join('')}</table></div>`}
+function eqCheckPanel(p){const st=planStatus(p);if(st==='departed'||st==='done'||st==='cancelled')return '';
+  const ch=p.checks||{},a=ch.trav,b=ch.chk;const role=tRole||(a&&a.by===me?'trav':b&&b.by===me?'chk':(p.drivers||[]).includes(me)?'trav':'chk');
+  const mineSub=ch[role],other=ch[role==='trav'?'chk':'trav'],key=p.id+'|'+role,v=eqDraft[key]||(mineSub?mineSub.eq:p.eqPlan)||{};
+  return `<div class="panel"><h2>ตรวจอุปกรณ์ก่อนออก</h2>
+   <div class="row"><span>ฉันเป็น</span><span class="seg"><button class="g ${role==='trav'?'on':''}" data-role="trav">ผู้เดินทาง</button><button class="g ${role==='chk'?'on':''}" data-role="chk">ผู้เช็ครายการ</button></span></div>
+   <p class="note">ผู้เดินทางและผู้เช็คนับอุปกรณ์แยกกันคนละเครื่อง ตัวเลขต้องตรงกันทุกรายการ รถจึงออกได้ ตัวเลขเริ่มต้นมาจากแผน ให้แก้ตามของจริง</p>
+   ${other&&other.by===me?`<div class="blk">คุณส่งผลตรวจในฐานะ${role==='trav'?'ผู้เช็ค':'ผู้เดินทาง'}ไปแล้ว ผู้เดินทางและผู้เช็คต้องเป็นคนละคน</div>`:''}
+   ${eqInputs('ck'+p.id,v)}
+   <label>อื่น ๆ (ถ้ามี)<input id="ckother" value="${esc((mineSub&&mineSub.other)||'')}"></label>
+   ${role==='trav'?`<div class="f2"><label>รถที่ใช้${plateSel('ckplate',false,(mineSub&&mineSub.plate)||S.vehicles[0].plate)}</label><label>เลขไมล์ออก<input id="ckm0" inputmode="numeric" value="${(mineSub&&mineSub.m0)||''}"></label></div>`:''}
+   <div><div class="lbl">รูปอุปกรณ์บนรถ (อย่างน้อย 1 รูป ถ่ายหรือเลือกจากเครื่องได้)</div><div class="cams">${camBox('eq1','environment','sm')}${camBox('eq2','environment','sm')}</div></div>
+   <button class="btn" id="cksend">${mineSub?'ส่งผลตรวจใหม่':'ส่งผลตรวจ'} (${role==='trav'?'ผู้เดินทาง':'ผู้เช็ครายการ'})</button>
+   <h3>เทียบผลตรวจ</h3>
+   <div class="row"><span class="chip ${a?'ok':'mut'}">ผู้เดินทาง: ${a?esc(emp(a.by).name)+' '+hmTs(a.at):'ยังไม่ส่ง'}</span><span class="chip ${b?'ok':'mut'}">ผู้เช็ค: ${b?esc(emp(b.by).name)+' '+hmTs(b.at):'ยังไม่ส่ง'}</span></div>
+   ${cmpTable(p)}
+   ${st==='ready'?(a.by===me?'<button class="btn oil" id="tgo">ออกเดินทาง</button>':`<p class="note">ตัวเลขตรงกันแล้ว รอ ${esc(emp(a.by).name)} กดออกเดินทาง</p>`):a&&b?(a.by===b.by?'<div class="blk">ผู้เดินทางและผู้เช็คต้องเป็นคนละคน</div>':'<div class="blk">ตัวเลขยังไม่ตรงกัน นับใหม่ในรายการที่ไม่ตรง แล้วส่งผลตรวจอีกครั้ง</div>'):'<p class="note">รออีกฝ่ายส่งผลตรวจ หน้านี้อัปเดตเองทุก 20 วินาที</p>'}</div>`}
+function bindEqCheck(p){if(!p||!$('#cksend'))return;const ch=p.checks=p.checks||{};
+  $$('[data-role]').forEach(b=>b.onclick=()=>{tRole=b.dataset.role;render()});bindCam('eq1');bindCam('eq2');
+  const role=tRole||(ch.trav&&ch.trav.by===me?'trav':ch.chk&&ch.chk.by===me?'chk':(p.drivers||[]).includes(me)?'trav':'chk');
+  $$('[data-eqi]').forEach(i=>{if(i.dataset.eqi.startsWith('ck'+p.id+'|'))i.oninput=()=>{eqDraft[p.id+'|'+role]=readEq('ck'+p.id)}});
+  $('#cksend').onclick=()=>{const other=ch[role==='trav'?'chk':'trav'];if(other&&other.by===me)return toast('ผู้เดินทางและผู้เช็คต้องเป็นคนละคน');
+    const eq=readEq('ck'+p.id);if(!Object.keys(eq).length)return toast('ใส่จำนวนอุปกรณ์อย่างน้อย 1 รายการ');
+    const photos=['eq1','eq2'].map(k=>shots[k]).filter(Boolean);const prev=ch[role];if(!photos.length&&!(prev&&prev.photos&&prev.photos.length))return toast('ถ่ายหรือเลือกรูปอุปกรณ์อย่างน้อย 1 รูป');
+    const sub={by:me,at:Date.now(),eq,other:$('#ckother').value.trim(),photos:photos.length?photos:prev.photos};
+    if(role==='trav'){const plate=$('#ckplate').value,m0=+$('#ckm0').value||0,v=vByPlate(plate);if(v&&v.fuel&&!v.noPlate&&!m0)return toast('กรอกเลขไมล์ออก');sub.plate=plate;sub.m0=m0}
+    ch[role]=sub;delete eqDraft[p.id+'|'+role];['eq1','eq2'].forEach(k=>delete shots[k]);
+    notify(`${emp(me).name} ส่งผลตรวจอุปกรณ์ (${role==='trav'?'ผู้เดินทาง':'ผู้เช็ค'}) แผน ${p.area}: ${eqText(eq)}`);save();toast(checksMatch(p)?'ตัวเลขตรงกันแล้ว พร้อมออก':'ส่งผลตรวจแล้ว');render()};
+  const go=$('#tgo');if(go)go.onclick=()=>{const a=ch.trav;if(!checksMatch(p))return toast('ตัวเลขยังไม่ตรงกัน');
+    const t={id:'t'+Date.now(),emp:me,date:todayStr(),start:nowHM(),t0:Date.now(),track:[],plate:a.plate,m0:a.m0||0,planId:p.id,eqOut:Object.assign({},a.eq),eqOther:a.other||'',eqPhotos:a.photos||[],plan:[],stops:[]};
+    S.trips.push(t);p.status='departed';p.tripIds=(p.tripIds||[]).concat(t.id);notify(`${emp(me).name} ออกเดินทาง แผน ${p.area} ด้วย ${a.plate} ${t.start} น.`);save();toast('ออกเดินทางแล้ว');render()}}
+setInterval(()=>{if(!S||owner||location.hash!=='#trip'||sending||pendingFlush||camStream)return;const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
+  const p=planById(tPlan);if(p&&planStatus(p)==='planned'&&!S.trips.some(t=>t.emp===me&&!t.end))resync()},20000);
+
+// ---- on the road ----
+function enRoute(open){const p=planById(open.planId),pts=p?planPts(p):[],next=pts.find(a=>!a.x.done),vv=vByPlate(open.plate)||{};
+  return `<div class="stack"><div class="panel"><div><h1>กำลังเดินทาง</h1><p class="sub">${esc(open.plate||'')} · ออก ${open.start} น.${open.m0?' · ไมล์ '+fmt(open.m0):''}${p?' · แผน '+esc(p.area):''}</p></div>
+     <p class="note" style="color:var(--warn)">เปิดแอปค้างไว้ระหว่างขับ ระบบบันทึกเส้นทางและความเร็วจาก GPS และกันจอดับให้</p>
+     <p class="note">อุปกรณ์ที่นำไป: ${esc(eqText(open.eqOut,open.eqOther))}</p></div>
+   ${p?planEditor(p):''}
+   <div class="panel"><h2>เช็คอินที่ร้าน</h2>
+     ${pts.length?`<label>ร้านในแผน<select id="ciplan">${pts.map((a,i)=>a.x.done?'':`<option value="${i}" ${a===next?'selected':''}>${i+1}. ${esc(a.c.name||a.x.name)}</option>`).join('')}<option value="new">ร้านอื่น (นอกแผน)</option></select></label>`:''}
+     <div id="cinew" ${pts.length&&next?'hidden':''}><div class="f2"><label>ชื่อร้าน${custBox('cic','')}</label><label>จังหวัด${provBox('cip',p?p.area:'')}</label></div></div>
+     <div><div class="lbl">รูปบ้านลูกค้า หรือรูปสินค้า 1 รูป (ถ่ายหรือเลือกจากเครื่องได้)</div>${camBox('spic','environment')}</div>
+     <button class="btn" id="tstop">เช็คอินร้านนี้ (บันทึกพิกัด)</button>
+     ${open.stops.length?`<h3>เช็คอินแล้ว ${open.stops.length} ร้าน</h3><div class="list">${open.stops.map((s,i)=>`<div class="item">${s.img?`<img class="th" src="${s.img}" alt="">`:''}<div class="grow"><b>${esc(s.cust)}</b><div class="note">${esc(s.prov)} · ${s.time} น. · พิกัด ${(+s.lat).toFixed(4)}, ${(+s.lng).toFixed(4)}</div>
+       <div class="row" style="margin-top:6px"><input id="ren${i}" value="${esc(s.cust)}" style="max-width:240px" aria-label="แก้ชื่อลูกค้า"><button class="btn sm ghost" data-ren="${i}">แก้ชื่อ</button></div></div></div>`).join('')}</div>`:''}</div>
+   <div class="panel"><h2>เติมน้ำมันระหว่างทาง</h2>${(()=>{const F=S.fuels.filter(f=>f.emp===me&&f.date===todayStr());return F.length?`<div class="list">${F.map(f=>`<div class="item"><div class="grow"><b>${esc(f.plate)} · ${f.time||''} น.</b><div class="note">${f.l} ลิตร · ${fmt(f.b)} บาท${f.st?' · '+esc(f.st):''}</div></div>${fuelChip(f)}</div>`).join('')}</div>`:'<p class="note">วันนี้ยังไม่ได้บันทึกการเติมน้ำมัน</p>'})()}
+     <a class="btn ghost" href="#fuel" style="align-self:flex-start">บันทึกการเติมน้ำมัน (ถ่ายรูป 4 รูป)</a><p class="note">กลับมาหน้านี้ได้ทุกเมื่อ การเดินทางยังบันทึกอยู่</p></div>
+   <div class="panel"><h2>กลับถึงโรงงาน</h2>
+     <label>เลขไมล์กลับ${vv.fuel&&!vv.noPlate?'':' (ถ้ามี)'}<input id="m1" inputmode="numeric"></label>
+     <h3>นับอุปกรณ์คืน</h3><div class="tbl"><table><tr><th>อุปกรณ์</th><th class="num">นำไป</th><th class="num">กลับมา</th></tr>
+     ${Object.keys(open.eqOut||{}).filter(k=>typeof open.eqOut[k]==='number'&&open.eqOut[k]>0).map(k=>{const it=EQ2.find(x=>x.k===k)||{n:k};return `<tr><td>${esc(it.n)}</td><td class="num">${open.eqOut[k]}</td><td class="num"><input data-back="${k}" inputmode="numeric" value="${open.eqOut[k]}" style="width:70px" aria-label="${esc(it.n)} กลับมา"></td></tr>`}).join('')}</table></div>
+     ${open.eqOther?`<label>อุปกรณ์อื่นที่นำไป: ${esc(open.eqOther)}<input id="otherback" placeholder="ระบุถ้ากลับมาไม่ครบ"></label>`:''}
+     <button class="btn oil" id="tend" ${open.stops.length?'':'disabled'}>เช็คเอาท์ จบงาน</button>${open.stops.length?'':'<p class="note">เช็คอินอย่างน้อย 1 ร้านก่อนจบงาน</p>'}</div></div>`}
+function bindEnRoute(open){const p=planById(open.planId);bindPlanEditors();bindCam('spic');bindProv('cip');bindCust('cic',c=>{const pv=$('#cip');if(c.prov){pv.value=c.prov;pv.dispatchEvent(new Event('input'))}});
+  const sel=$('#ciplan');if(sel)sel.onchange=()=>{$('#cinew').hidden=sel.value!=='new'};
+  $('#tstop').onclick=()=>{if(!gps||Date.now()-gps.t>120000)return toast('ยังหาตำแหน่ง GPS ไม่ได้ รอสักครู่');if(!shots.spic)return toast('ถ่ายรูปบ้านลูกค้าหรือรูปสินค้า 1 รูปก่อนเช็คอิน');
+    const g={lat:gps.lat,lng:gps.lng};let c,prov,entry=null;
+    if(sel&&sel.value!=='new'){entry=p.custs[+sel.value];c=custById(entry.cid)||newCustomer(entry.name,p.area);prov=c.prov||p.area}
+    else{const name=$('#cic').value.trim();prov=provVal('cip');if(!name)return toast('พิมพ์ชื่อร้าน');if(!prov)return toast('เลือกชื่อจังหวัดให้ถูกต้อง');c=S.customers.find(x=>normTh(x.name)===normTh(name))||newCustomer(name,prov)}
+    if(!hasXY(c)){c.lat=+g.lat.toFixed(6);c.lng=+g.lng.toFixed(6)}if(!c.prov)c.prov=prov;c.visits=(c.visits||0)+1;c.last=todayStr();
+    if(entry)entry.done=true;else if(p){const ex=p.custs.find(x=>x.cid===c.id);if(ex)ex.done=true;else p.custs.push({cid:c.id,name:c.name,done:true,extra:true})}
+    open.stops.push({cust:c.name,custId:c.id,prov,lat:g.lat,lng:g.lng,time:nowHM(),img:shots.spic,acc:Math.round(gps.acc)});delete shots.spic;
+    notify(`${emp(me).name} เช็คอิน ${c.name} (${prov}) ${nowHM()} น.`);save();toast('เช็คอินแล้ว');render()};
+  $$('[data-ren]').forEach(b=>b.onclick=()=>{const s=open.stops[+b.dataset.ren],n=$('#ren'+b.dataset.ren).value.trim();if(!n)return;s.cust=n;const c=custById(s.custId);if(c&&c.visits<=1)c.name=n;save();toast('แก้ชื่อแล้ว');render()});
+  const te=$('#tend');if(te)te.onclick=()=>{const v=vByPlate(open.plate)||{},m1=+$('#m1').value||0;if(v.fuel&&!v.noPlate&&!m1)return toast('กรอกเลขไมล์กลับ');if(m1&&open.m0&&m1<open.m0)return toast('เลขไมล์กลับน้อยกว่าเลขไมล์ออก');
+    const back={},diff=[];$$('[data-back]').forEach(i=>{const k=i.dataset.back,n=+i.value||0,o=open.eqOut[k],it=EQ2.find(x=>x.k===k)||{n:k};back[k]=n;if(n!==o)diff.push(`${it.n} นำไป ${o} กลับ ${n}`)});
+    const ob=$('#otherback');if(ob&&ob.value.trim())diff.push('อุปกรณ์อื่น: '+ob.value.trim());
+    const f=S.settings;let pts=[f,...open.stops,f],m=0;for(let i=1;i<pts.length;i++)m+=hav(pts[i-1],pts[i]);
+    open.km=m/1000*1.25;open.end=nowHM();open.m1=m1;open.eqBack=back;open.eqDiff=diff;updateOdo(open.plate,m1);tripStats(open);
+    if(p&&(p.tripIds||[]).every(id=>{const t=S.trips.find(x=>x.id===id);return!t||t.end}))p.status='done';
+    notify(`${emp(me).name} กลับถึงโรงงาน ${open.end} น. ระยะ ${tripDist(open)} กม.${diff.length?' · อุปกรณ์ไม่ครบ: '+diff.join(', '):''}`);save();toast(diff.length?'จบงาน แจ้งเจ้าของเรื่องอุปกรณ์แล้ว':'จบงานแล้ว อุปกรณ์ครบ');render()}}
+
+// ---- trip tab ----
+V.trip=()=>{const open=!owner&&S.trips.find(t=>t.emp===me&&!t.end);if(open)return enRoute(open);
+  const t=todayStr(),list=S.plans.filter(p=>p.date>=addDays(t,-1)&&p.date<=addDays(t,1)&&!['cancelled','done'].includes(p.status)).sort((a,b)=>a.date.localeCompare(b.date)||a.area.localeCompare(b.area));
+  if(tPlan&&!planById(tPlan))tPlan=null;if(!tPlan&&!owner){const mp=list.find(p=>p.date===t&&(p.drivers||[]).includes(me));if(mp)tPlan=mp.id}
+  const p=planById(tPlan),act=S.trips.filter(x=>!x.end);
+  return `<div class="stack"><div><h1>ออกงานนอกสถานที่</h1><p class="sub">เลือกแผนออกเก็บ · ผู้เดินทางและผู้เช็คตรวจอุปกรณ์ให้ตรงกัน · แล้วจึงออกเดินทาง</p></div>
+   <div class="panel"><label>แผนออกเก็บ<select id="tplan"><option value="">— เลือกแผน —</option>${list.map(x=>`<option value="${x.id}" ${x.id===tPlan?'selected':''}>${x.date===t?'วันนี้':thDate(x.date)} · ${esc(x.area)} · ${esc(empNames(x.drivers))} · ${(x.custs||[]).length} ร้าน · ${PST[planStatus(x)][1]}</option>`).join('')}</select></label>
+    ${list.length?'':'<p class="note">ยังไม่มีแผนช่วงนี้ สร้างแผนด้านล่าง หรือในแท็บปฏิทิน</p>'}
+    <details ${list.length?'':'open'}><summary>สร้างแผนใหม่</summary>${newPlanForm('np',t)}</details></div>
+   ${owner&&act.length?`<div class="panel"><h2>กำลังเดินทางตอนนี้ (${act.length})</h2><div class="list">${act.map(x=>`<div class="item"><div class="grow"><b>${esc(emp(x.emp).name)} · ${esc(x.plate||'')}</b><div class="note">ออก ${x.start} น. · เช็คอิน ${x.stops.length} ร้าน · อุปกรณ์: ${esc(eqText(x.eqOut,x.eqOther))}</div></div></div>`).join('')}</div></div>`:''}
+   ${p?planEditor(p)+(owner?(p.checks&&(p.checks.trav||p.checks.chk)?`<div class="panel"><h2>ผลตรวจอุปกรณ์</h2>${cmpTable(p)}</div>`:''):eqCheckPanel(p)):''}
+   ${owner?'':myTrips()}${custPanel()}</div>`};
+V.trip.bind=()=>{const open=!owner&&S.trips.find(t=>t.emp===me&&!t.end);bindCustPanel();if(open)return bindEnRoute(open);
+  const sp=$('#tplan');if(sp)sp.onchange=()=>{tPlan=sp.value||null;tRole=null;render()};bindPlanEditors();if(!owner)bindEqCheck(planById(tPlan))};
+function myTrips(){const L=S.trips.filter(t=>t.emp===me&&t.end).slice(-5).reverse();return `<div class="panel"><h2>เที่ยวล่าสุดของฉัน</h2>${L.length?`<div class="tbl"><table><tr><th>วันที่</th><th>รถ</th><th>ร้าน</th><th class="num">กม.</th></tr>${L.map(t=>`<tr><td>${thDate(t.date)}</td><td>${esc(t.plate||'')}</td><td>${t.stops.map(s=>esc(s.cust)).join(', ')}</td><td class="num">${tripDist(t)}</td></tr>`).join('')}</table></div>`:'<p class="note">ยังไม่มี</p>'}<a class="btn sm ghost" href="#report" style="align-self:flex-start">ดูรายงานการเดินทาง</a></div>`}
+
+// ---- customers ----
+let custQ='',custEdit=null;
+function custForm(c){const id=c?c.id:'new';return `<div class="aibox"><div class="f2"><label>ชื่อร้าน<input id="cf_name_${id}" value="${esc(c?c.name:'')}"></label><label>จังหวัด<select id="cf_prov_${id}">${areaOpts(c?c.prov:areas()[0],true)}</select></label>
+  <label>พิกัด (ลิงก์ Google Maps แบบเต็ม หรือ ละติจูด, ลองจิจูด)<input id="cf_ll_${id}" value="${c&&hasXY(c)?c.lat+', '+c.lng:''}" placeholder="15.7047, 100.1372"></label><label>โทร<input id="cf_tel_${id}" value="${esc(c&&c.phone||'')}" inputmode="tel"></label></div>
+  <label>หมายเหตุ<input id="cf_note_${id}" value="${esc(c&&c.note||'')}"></label>
+  <div class="row"><button class="btn sm" data-csave="${id}">บันทึก</button><button class="btn sm ghost" data-chere="${id}">ใช้ตำแหน่งที่ยืนอยู่</button>${c?'<button class="btn sm ghost" data-ccancel="1">ยกเลิก</button>':''}</div></div>`}
+function custPanel(){const L=(custQ?custMatches(custQ):S.customers.slice().sort((a,b)=>(b.last||'').localeCompare(a.last||'')||a.name.localeCompare(b.name))).slice(0,40),noXY=S.customers.filter(c=>!hasXY(c)).length;
+  return `<div class="panel"><div class="row"><h2 style="flex:1">ร้านค้า / ลูกค้า (${S.customers.length})</h2>${owner?`<label class="btn sm ghost" style="flex-direction:row;color:var(--brand)">นำเข้า CSV<input type="file" id="custcsv" accept=".csv,text/csv" hidden></label>`:''}</div>
+   <input id="custq" value="${esc(custQ)}" placeholder="ค้นหาชื่อร้าน" aria-label="ค้นหาชื่อร้าน">
+   ${noXY?`<p class="note">${noXY} ร้านยังไม่มีพิกัด</p>`:''}
+   <div class="list">${L.map(c=>custEdit===c.id?custForm(c):`<div class="item"><div class="grow"><b>${esc(c.name)}</b><div class="note">${esc(c.prov||'-')}${c.phone?' · '+esc(c.phone):''} · มาแล้ว ${c.visits||0} ครั้ง${c.last?' · ล่าสุด '+thDate(c.last):''}${c.note?' · '+esc(c.note):''}</div>${hasXY(c)?`<a class="note" href="https://www.google.com/maps?q=${c.lat},${c.lng}" target="_blank" rel="noopener">ดูบนแผนที่</a>`:'<span class="chip warn">ไม่มีพิกัด</span>'}</div><button class="btn sm ghost" data-cedit="${c.id}">แก้ไข</button></div>`).join('')}</div>
+   <details ${custEdit==='new'?'open':''}><summary>เพิ่มร้านใหม่</summary>${custForm(null)}</details>
+   <p class="note">พิกัด: วางลิงก์ Google Maps แบบเต็ม (ลิงก์ย่อ maps.app.goo.gl ใช้ไม่ได้) หรือพิมพ์ตัวเลข เช่น 15.7047, 100.1372 · ร้านที่ยังไม่มีพิกัดจะได้พิกัดเองตอนเช็คอิน${owner?' · CSV หัวคอลัมน์: ชื่อ,จังหวัด,ละติจูด,ลองจิจูด,โทร,หมายเหตุ':''}</p></div>`}
+function bindCustPanel(){const cq=$('#custq');if(cq)cq.oninput=()=>{custQ=cq.value;const pos=cq.selectionStart;render();const n=$('#custq');if(n){n.focus();n.setSelectionRange(pos,pos)}};
+  $$('[data-cedit]').forEach(b=>b.onclick=()=>{custEdit=b.dataset.cedit;render()});$$('[data-ccancel]').forEach(b=>b.onclick=()=>{custEdit=null;render()});
+  $$('[data-chere]').forEach(b=>b.onclick=()=>{if(!gps)return toast('ยังหาตำแหน่ง GPS ไม่ได้');$('#cf_ll_'+b.dataset.chere).value=gps.lat.toFixed(6)+', '+gps.lng.toFixed(6)});
+  $$('[data-csave]').forEach(b=>b.onclick=()=>{const id=b.dataset.csave,name=$('#cf_name_'+id).value.trim();if(!name)return toast('ใส่ชื่อร้าน');const llt=$('#cf_ll_'+id).value.trim(),ll=llt?parseLatLng(llt):null;
+    if(llt&&!ll)return toast('อ่านพิกัดไม่ได้ ให้วางลิงก์ Google Maps แบบเต็ม หรือพิมพ์ เช่น 15.7047, 100.1372');
+    let c=id==='new'?S.customers.find(x=>normTh(x.name)===normTh(name)):custById(id);if(!c)c=newCustomer(name,'');
+    Object.assign(c,{name,prov:$('#cf_prov_'+id).value,phone:$('#cf_tel_'+id).value.trim(),note:$('#cf_note_'+id).value.trim()});if(ll){c.lat=ll.lat;c.lng=ll.lng}else if(!llt){c.lat='';c.lng=''}
+    custEdit=null;save();toast('บันทึกร้านแล้ว');render()});
+  const csv=$('#custcsv');if(csv)csv.onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{let n=0;fr.result.split(/\r?\n/).filter(Boolean).forEach((r,i)=>{const[name,prov,lat,lng,tel,note]=r.split(',').map(x=>(x||'').trim());if(!name||(i===0&&/ชื่อ|name/i.test(name)))return;
+      let c=S.customers.find(x=>normTh(x.name)===normTh(name))||newCustomer(name,prov);if(prov)c.prov=prov;if(lat&&lng&&isFinite(+lat)&&isFinite(+lng)){c.lat=+lat;c.lng=+lng}if(tel)c.phone=tel;if(note)c.note=note;n++});save();toast('นำเข้า '+n+' ร้าน');render()};fr.readAsText(f)}}
+
+// ----- travel report -----
+function tripCalc(t){const d=tripDist(t);let kml=10,ppl=32.5;const fs=S.fuels.filter(f=>f.plate===t.plate);const nf=t.m1?fs.filter(f=>f.kml>0&&f.odo>=t.m1).sort((a,b)=>a.odo-b.odo)[0]:null;
+  if(nf){kml=nf.kml;ppl=nf.b/nf.l}else{const k=fs.filter(f=>f.kml>0).slice(-5),p=fs.filter(f=>f.l>0).slice(-5);if(k.length)kml=k.reduce((s,f)=>s+f.kml,0)/k.length;if(p.length)ppl=p.reduce((s,f)=>s+f.b/f.l,0)/p.length}
+  const L=kml?d/kml:0;return{d,L,cost:L*ppl,kml,cpk:kml?ppl/kml:0,avg:t.avgSpd||0,max:t.maxSpd||0,drive:t.driveMin||0}}
+function speedChart(t,lim){const sp=t.speeds||[];if(sp.length<2)return '';const W=600,H=190,pl=40,pr=10,pt=20,pb=26,mxv=Math.max(...sp),top=Math.max(120,Math.ceil((Math.max(mxv,lim)+10)/30)*30);
+  const x=i=>pl+(W-pl-pr)*i/(sp.length-1),y=v=>pt+(H-pt-pb)*(1-v/top);const line=sp.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+  let grid='';for(let g=0;g<=top;g+=30)grid+=`<line x1="${pl}" x2="${W-pr}" y1="${y(g)}" y2="${y(g)}" class="cg"/><text x="${pl-6}" y="${y(g)+5}" text-anchor="end" class="ct">${g}</text>`;
+  const mi=sp.indexOf(mxv),mx=x(mi),far=mx>W-110;
+  return `<figure class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟความเร็ว เฉลี่ย ${t.avgSpd} สูงสุด ${mxv} กม./ชม.">${grid}<path d="${line} L${x(sp.length-1).toFixed(1)} ${y(0)} L${x(0)} ${y(0)} Z" class="ca"/><path d="${line}" class="cl"/>
+   <line x1="${pl}" x2="${W-pr}" y1="${y(lim)}" y2="${y(lim)}" class="clim"/><text x="${pl+4}" y="${y(lim)-5}" class="ct bad">จำกัด ${lim}</text>
+   <circle cx="${mx}" cy="${y(mxv)}" r="4" class="cm"/><text x="${far?mx-8:mx+8}" y="${y(mxv)-7}" text-anchor="${far?'end':'start'}" class="ct strong">สูงสุด ${mxv}</text>
+   <text x="${pl}" y="${H-5}" class="ct">${t.start}</text><text x="${W-pr}" y="${H-5}" text-anchor="end" class="ct">${t.end}</text></svg><figcaption class="note">ความเร็วสูงสุดในแต่ละช่วง 5 นาที (กม./ชม.)</figcaption></figure>`}
+function tripCard(t,c,lim){const over=(t.speeds||[]).filter(v=>v>lim).length*5;
+  return `<div class="panel"><div class="row"><div style="flex:1;min-width:200px"><h3>${esc(emp(t.emp).name)} · ${esc(t.plate)}</h3><div class="note">${t.start}–${t.end} น. · ขับจริง ${dur(c.drive)}${t.speeds&&t.speeds.length?'':' · ไม่มีข้อมูลความเร็ว (ไม่ได้เปิดแอประหว่างขับ)'}</div></div>${c.max>lim?`<span class="chip bad">เกิน ${lim} กม./ชม. ประมาณ ${over} นาที</span>`:c.max?'<span class="chip ok">ความเร็วไม่เกินกำหนด</span>':''}</div>
+   <dl class="kv"><dt>เส้นทาง</dt><dd>โรงงาน → ${t.stops.map(s=>esc(s.prov)).join(' → ')} → โรงงาน</dd><dt>ระยะทาง</dt><dd>${fmt1(c.d)} กม.${t.m0?` (ไมล์ ${fmt(t.m0)} → ${fmt(t.m1)})`:''}</dd><dt>น้ำมัน</dt><dd>ประมาณ ${c.L.toFixed(1)} ลิตร · ${fmt(Math.round(c.cost))} บาท</dd><dt>สิ้นเปลือง</dt><dd>${c.kml.toFixed(1)} กม./ลิตร · ${c.cpk.toFixed(2)} บาท/กม.</dd><dt>ความเร็ว</dt><dd>เฉลี่ย ${c.avg} · สูงสุด ${c.max||'–'} กม./ชม.</dd><dt>อุปกรณ์</dt><dd>${esc(eqText(t.eqOut||{},t.eqOther))}${t.eqDiff&&t.eqDiff.length?` <span class="chip bad">ไม่ครบ: ${esc(t.eqDiff.join(', '))}</span>`:''}</dd></dl>
+   ${speedChart(t,lim)}
+   ${t.stops.length?`<div class="tbl"><table><tr><th>เวลา</th><th>ลูกค้า</th><th>จังหวัด</th><th>พิกัด</th></tr>${t.stops.map(s=>`<tr><td class="num">${s.time||'–'}</td><td>${esc(s.cust||'-')}</td><td>${esc(s.prov)}</td><td><a href="https://www.google.com/maps?q=${s.lat},${s.lng}" target="_blank" rel="noopener">${s.lat.toFixed(3)}, ${s.lng.toFixed(3)}</a></td></tr>`).join('')}</table></div>`:''}</div>`}
+let rDate=null,rPlate='',rEmp='';
+V.report=()=>{const lim=S.settings.speedLimit||90;const done=S.trips.filter(t=>t.end&&mine(t)&&(!rPlate||t.plate===rPlate)&&(!rEmp||t.emp===rEmp));
+  if(!rDate){const d=done.map(t=>t.date).sort();rDate=d.length?d[d.length-1]:todayStr()}
+  const day=done.filter(t=>t.date===rDate),cs=day.map(tripCalc),sum=k=>cs.reduce((s,c)=>s+c[k],0),D=sum('d'),L=sum('L'),C=sum('cost'),drv=sum('drive'),mx=cs.length?Math.max(...cs.map(c=>c.max)):0;
+  const fills=S.fuels.filter(f=>f.date===rDate&&mine(f)&&(!rPlate||f.plate===rPlate));
+  const mon=rDate.slice(0,7),by={};done.filter(t=>t.date.startsWith(mon)).forEach(t=>{(by[t.date]=by[t.date]||[]).push(tripCalc(t))});
+  const rows=Object.keys(by).sort().reverse().map(d=>{const a=by[d],s=k=>a.reduce((x,c)=>x+c[k],0),dd=s('d'),dr=s('drive');return{d,n:a.length,dd,ll:s('L'),cc:s('cost'),avg:dr?dd/(dr/60):0,m:Math.max(...a.map(c=>c.max))}});
+  const T=rows.reduce((o,r)=>({n:o.n+r.n,dd:o.dd+r.dd,ll:o.ll+r.ll,cc:o.cc+r.cc,m:Math.max(o.m,r.m)}),{n:0,dd:0,ll:0,cc:0,m:0});
+  return `<div class="stack"><div><h1>รายงานการเดินทาง</h1><p class="sub">${owner?'ทุกคน':'เฉพาะของฉัน'} · ระยะทาง อัตราสิ้นเปลือง ต้นทุนต่อกิโลเมตร ความเร็วเฉลี่ยและสูงสุด</p></div>
+  <div class="panel"><div class="row"><button class="btn sm ghost" id="rprev" aria-label="วันก่อนหน้า">‹</button><input type="date" id="rdate" value="${rDate}" style="width:auto"><button class="btn sm ghost" id="rnext" aria-label="วันถัดไป">›</button>
+    <select id="rplate" style="width:auto"><option value="">รถทุกคัน</option>${S.vehicles.map(v=>`<option ${v.plate===rPlate?'selected':''}>${esc(v.plate)}</option>`).join('')}</select>
+    ${owner?`<select id="remp" style="width:auto"><option value="">พนักงานทุกคน</option>${staff().map(e=>`<option value="${e.id}" ${e.id===rEmp?'selected':''}>${esc(e.name)}</option>`).join('')}</select>`:''}</div>
+   <h2>${thDateLong(rDate)}</h2>
+   ${day.length?`<div class="stats">${tile('ระยะทาง (กม.)',fmt1(D))}${tile('น้ำมันที่ใช้ (ลิตร)',L.toFixed(1))}${tile('สิ้นเปลือง (กม./ลิตร)',L?(D/L).toFixed(1):'–')}${tile('ค่าน้ำมัน (บาท)',fmt(Math.round(C)))}${tile('ต้นทุน (บาท/กม.)',D?(C/D).toFixed(2):'–')}${tile('ความเร็วเฉลี่ย',drv?Math.round(D/(drv/60)):'–')}${tile('ความเร็วสูงสุด',mx,mx>lim?'alarm':'')}</div>
+    ${fills.length?`<p class="note">เติมน้ำมันจริงวันนี้ ${fills.reduce((s,f)=>s+f.l,0).toFixed(1)} ลิตร · ${fmt(Math.round(fills.reduce((s,f)=>s+f.b,0)))} บาท</p>`:''}`:'<p class="note">ไม่มีการเดินทางในวันนี้ เลือกวันจากตารางด้านล่าง</p>'}</div>
+  ${day.map((t,i)=>tripCard(t,cs[i],lim)).join('')}
+  <div class="panel"><h2>สรุปเดือน ${thMonth(mon)}</h2>
+   ${rows.length?`<div class="tbl"><table><tr><th>วันที่</th><th class="num">เที่ยว</th><th class="num">กม.</th><th class="num">ลิตร</th><th class="num">กม./ลิตร</th><th class="num">ค่าน้ำมัน</th><th class="num">บาท/กม.</th><th class="num">เฉลี่ย</th><th class="num">สูงสุด</th></tr>
+    ${rows.map(r=>`<tr class="${r.d===rDate?'on':''}"><td><button class="lnk" data-rday="${r.d}">${thDate(r.d)}</button></td><td class="num">${r.n}</td><td class="num">${fmt1(r.dd)}</td><td class="num">${r.ll.toFixed(1)}</td><td class="num">${(r.dd/r.ll).toFixed(1)}</td><td class="num">${fmt(Math.round(r.cc))}</td><td class="num">${(r.cc/r.dd).toFixed(2)}</td><td class="num">${Math.round(r.avg)}</td><td class="num">${r.m>lim?`<span class="chip bad">${r.m}</span>`:r.m}</td></tr>`).join('')}
+    <tr class="tot"><td>รวม</td><td class="num">${T.n}</td><td class="num">${fmt1(T.dd)}</td><td class="num">${T.ll.toFixed(1)}</td><td class="num">${(T.dd/T.ll).toFixed(1)}</td><td class="num">${fmt(Math.round(T.cc))}</td><td class="num">${(T.cc/T.dd).toFixed(2)}</td><td class="num">–</td><td class="num">${T.m}</td></tr></table></div>`:'<p class="note">ยังไม่มีการเดินทางในเดือนนี้</p>'}
+   <p class="note">ระยะทางใช้เลขไมล์ออก–กลับ · น้ำมันและต้นทุนคิดจาก กม./ลิตร และราคาในบิลเติมครั้งถัดไปของรถคันนั้น · ความเร็วมาจาก GPS มือถือ ต้องเปิดแอปค้างไว้ระหว่างขับ</p></div>
+  ${owner?`<div class="panel"><h3>เตือนความเร็วเกิน</h3><div class="row"><input id="rlim" inputmode="numeric" value="${lim}" style="width:80px" aria-label="ความเร็วจำกัด"> กม./ชม. <button class="btn sm" id="rlimsave">บันทึก</button></div></div>`:''}</div>`};
+V.report.bind=()=>{$('#rdate').onchange=e=>{if(e.target.value){rDate=e.target.value;render()}};$('#rprev').onclick=()=>{rDate=addDays(rDate,-1);render()};$('#rnext').onclick=()=>{rDate=addDays(rDate,1);render()};
+  $('#rplate').onchange=e=>{rPlate=e.target.value;render()};const re=$('#remp');if(re)re.onchange=e=>{rEmp=e.target.value;render()};
+  $$('[data-rday]').forEach(b=>b.onclick=()=>{rDate=b.dataset.rday;render();window.scrollTo(0,0)});const ls=$('#rlimsave');if(ls)ls.onclick=()=>{S.settings.speedLimit=+$('#rlim').value||90;save();toast('บันทึกแล้ว');render()}};
+// ----- fuel (read from photos) -----
+const FPH=[['bill','บิลน้ำมัน'],['pump','หน้าตู้หัวจ่าย'],['odo','หน้าปัดเลขไมล์'],['car','รถขณะเติม (เห็นทะเบียน)']];
+const FF=[['l','จำนวนลิตร'],['b','ยอดเงิน (บาท)'],['ppl','ราคาต่อลิตร'],['odo','เลขไมล์'],['st','ปั๊ม / สาขา'],['ft','ชนิดน้ำมัน'],['bd','วันที่ในบิล'],['bt','เวลาในบิล']];
+const newF=()=>({emp:me,ph:{},vals:{},ai:null,aiVals:{},status:'',edited:{},err:'',plate:null});
+let fstate={emp:null,ph:{},vals:{},edited:{}};
+let sampleApi={s:null,max:3};
+const fPlate=()=>fstate.plate||S.vehicles.filter(v=>v.fuel)[0].plate;
+function fuelChecks(){const v=fstate.vals,a=fstate.ai,out=[];const n=x=>x===''||x==null||isNaN(+x)?null:+x;const near=(x,y,t=0.01)=>Math.abs(x-y)<=Math.max(0.6,Math.abs(y)*t);const l=n(v.l),b=n(v.b),p=n(v.ppl),o=n(v.odo);
+  if(a&&a.bill&&a.pump){const bl=a.bill.liters,pl=a.pump.liters,ba=a.bill.amount,pa=a.pump.amount;if(bl!=null&&pl!=null)out.push({ok:near(bl,pl),t:`ลิตรในบิล ${bl} / หน้าตู้ ${pl}`});else out.push({ok:null,t:'เทียบลิตรในบิลกับหน้าตู้ไม่ได้'});if(ba!=null&&pa!=null)out.push({ok:near(ba,pa),t:`ยอดเงินในบิล ${ba} / หน้าตู้ ${pa}`})}
+  if(l!=null&&b!=null&&p!=null)out.push({ok:near(l*p,b),t:`ลิตร × ราคา = ${(l*p).toFixed(2)} บาท เทียบยอด ${b}`});
+  const lo=lastOdo(fPlate());if(o!=null)out.push(lo?{ok:o>=lo-5&&o<=lo+3000,t:`เลขไมล์ ${fmt(o)} (ล่าสุดในระบบ ${fmt(lo)})`}:{ok:null,t:`เลขไมล์ ${fmt(o)} (ยังไม่มีเลขไมล์เดิมให้เทียบ)`});else out.push({ok:null,t:'ยังไม่มีเลขไมล์'});
+  if(v.bd)out.push({ok:v.bd===todayStr(),t:'วันที่ในบิล '+thDate(v.bd)});
+  if(a&&a.plate_seen){const nm=x=>String(x).replace(/[\s\-]/g,'');const ps=nm(a.plate_seen),sel=nm(fPlate());out.push({ok:ps.includes(sel)||sel.includes(ps),t:'ทะเบียนที่เห็นในรูป '+a.plate_seen})}
+  return out}
+const checksHtml=()=>fuelChecks().map(c=>`<div>${c.ok===true?'<span class="chip ok">ตรง</span>':c.ok===false?'<span class="chip bad">ไม่ตรง</span>':'<span class="chip warn">ตรวจไม่ได้</span>'}<span>${esc(c.t)}</span></div>`).join('');
+function aiBlock(){const ready=FPH.every(([k])=>fstate.ph[k]),st=fstate.status;let head='';
+  if(sampleApi===undefined)head='<p class="note">กำลังเตรียมระบบอ่านรูป…</p>';
+  else if(sampleApi===null)head=ready?'<p class="note">หน้านี้ส่งรูปให้ระบบอ่านไม่ได้ (ต้องเปิดใน claude.ai และเข้าสู่ระบบ) กรอกตัวเลขเองได้ รายการจะติดป้าย “กรอกเอง”</p>':`<p class="note">ถ่ายรูปให้ครบ 4 รูป (ถ่ายแล้ว ${Object.keys(fstate.ph).length}/4) ต้องครบก่อนจึงลงเวลาเลิกงานได้</p>`;
+  else if(!ready)head=`<p class="note">ถ่ายครบ 4 รูปแล้ว ระบบจะอ่านข้อมูลให้อัตโนมัติ (ถ่ายแล้ว ${Object.keys(fstate.ph).length}/4) ต้องครบก่อนจึงลงเวลาเลิกงานได้</p>`;
+  else if(st==='reading')head='<p class="note"><b>กำลังอ่านข้อมูลจากรูป…</b> ประมาณ 10–30 วินาที</p>';
+  else if(st==='error')head=`<p class="note" style="color:var(--bad)">${esc(fstate.err)}</p><button class="btn sm ghost" id="fread" style="align-self:flex-start">อ่านรูปอีกครั้ง</button>`;
+  else if(st!=='done')head='<button class="btn" id="fread">อ่านข้อมูลจากรูป</button>';
+  if(!((st==='done'||st==='error'||sampleApi===null)&&ready))return `<div class="aibox">${head}</div>`;
+  const v=fstate.vals,conf=fstate.ai&&fstate.ai.confidence;
+  return `<div class="aibox">${head}${st==='done'?`<div class="row"><b style="flex:1">ข้อมูลที่อ่านได้จากรูป</b><span class="chip ${conf==='high'?'ok':conf==='low'?'bad':'warn'}">ความมั่นใจ${({high:'สูง',medium:'ปานกลาง',low:'ต่ำ'})[conf]||' -'}</span></div>`:''}
+   <div class="f2">${FF.map(([k,n])=>`<label>${n}<input data-ff="${k}" ${k==='bd'?'type="date"':k==='bt'?'type="time"':['l','b','ppl','odo'].includes(k)?'inputmode="decimal"':''} value="${esc(v[k]??'')}" class="${fstate.edited[k]?'edited':''}"></label>`).join('')}</div>
+   ${st==='done'&&fstate.ai.note?`<p class="note">หมายเหตุจากการอ่าน: ${esc(fstate.ai.note)}</p>`:''}<div class="chk" id="fchecks">${checksHtml()}</div>
+   ${st==='done'?'<p class="note">ช่องที่แก้เองจะเป็นสีเหลือง และแจ้งเจ้าของว่ามีการแก้ไข</p>':''}<button class="btn" id="fsave">บันทึกการเติมน้ำมัน</button></div>`}
+async function readFuel(){fstate.status='reading';fstate.err='';render();
+  try{const im={};['bill','pump','odo'].forEach(k=>im[k]=fstate.ph[k].full.split(',')[1]);const a=(await api('ocr',{images:im})).result;const b=a.bill||{},p=a.pump||{};
+    const v={l:b.liters??p.liters,b:b.amount??p.amount,ppl:b.price_per_liter??p.price_per_liter,odo:a.odometer_km,st:b.station,ft:b.fuel_type,bd:b.date,bt:b.time};Object.keys(v).forEach(k=>{if(v[k]==null)v[k]=''});
+    fstate.ai=a;fstate.vals={...v};fstate.aiVals={...v};fstate.edited={};fstate.status='done'}
+  catch(e){fstate.status='error';fstate.err='อ่านรูปไม่สำเร็จ ('+e.message+') ลองถ่ายบิลใหม่ให้ชัด หรือกรอกเองด้านล่าง'}
+  if((location.hash||'').slice(1)==='fuel')render()}
+function saveFuel(){const v=fstate.vals,n=x=>x===''||x==null?0:+x;if(!FPH.every(([k])=>fstate.ph[k]))return toast('ถ่ายรูปให้ครบ 4 รูปก่อน');const l=n(v.l),b=n(v.b),odo=n(v.odo);if(!l||!b)return toast('ยังไม่มีจำนวนลิตรหรือยอดเงิน');if(!odo&&!(vByPlate(fPlate())||{}).noPlate)return toast('ยังไม่มีเลขไมล์');
+  const plate=fPlate();const prev=[...S.fuels].reverse().find(x=>x.plate===plate&&x.odo);const kml=prev&&odo>prev.odo?(odo-prev.odo)/l:0;
+  const flags=fuelChecks().filter(c=>c.ok===false).map(c=>c.t),edited=Object.keys(fstate.edited).filter(k=>fstate.edited[k]).map(k=>FF.find(f=>f[0]===k)[1]),src=fstate.status==='done'?'ai':'manual';
+  S.fuels.push({emp:me,plate,date:todayStr(),time:nowHM(),l,b,ppl:n(v.ppl)||+(b/l).toFixed(2),odo,kml,st:v.st||'',ft:v.ft||'',bd:v.bd||'',bt:v.bt||'',src,edited,flags,photos:Object.fromEntries(FPH.map(([k])=>[k,fstate.ph[k].thumb]))});
+  S.fuels.slice(0,-15).forEach(f=>{delete f.photos});updateOdo(plate,odo);
+  notify(`${emp(me).name} เติมน้ำมัน ${plate} ${l} ลิตร ${fmt(b)} บาท${src==='manual'?' (กรอกเอง)':''}${edited.length?' · แก้ไขเอง: '+edited.join(', '):''}${flags.length?' · ไม่ตรง: '+flags.join(' | '):''}`);
+  fstate=newF();fstate.plate=plate;save();toast('บันทึกแล้ว');render()}
+const fuelChip=f=>f.flags&&f.flags.length?'<span class="chip bad">ตัวเลขไม่ตรง</span>':f.edited&&f.edited.length?'<span class="chip warn">แก้ไขเอง</span>':f.src==='manual'?'<span class="chip warn">กรอกเอง</span>':'<span class="chip ok">อ่านจากรูป</span>';
+V.fuel=()=>{if(!owner&&fstate.emp!==me)fstate=newF();const last=S.fuels.filter(mine).slice(-8).reverse();
+  const hist=`<div class="panel"><h2>ประวัติเติมน้ำมัน${owner?'':'ของฉัน'}</h2>${last.length?`<div class="list">${last.map(f=>`<div class="item">${f.photos&&f.photos.bill?`<img class="th" src="${f.photos.bill}" alt="บิลน้ำมัน">`:''}<div class="grow"><b>${esc(f.plate)}</b> · ${thDate(f.date)}${f.time?' '+f.time+' น.':''}${owner?' · '+esc(emp(f.emp).name):''}<div class="note">${f.l} ลิตร · ${fmt(f.b)} บาท · ${(f.b/f.l).toFixed(2)} บาท/ลิตร${f.kml?' · '+f.kml.toFixed(1)+' กม./ลิตร':''}</div><div class="note">${esc(f.st||'')}${f.odo?' · ไมล์ '+fmt(f.odo):''}</div>${f.flags&&f.flags.length?`<div class="note" style="color:var(--bad)">${f.flags.map(esc).join(' · ')}</div>`:''}${f.edited&&f.edited.length?`<div class="note" style="color:var(--warn)">แก้ไขเอง: ${f.edited.map(esc).join(', ')}</div>`:''}</div>${fuelChip(f)}</div>`).join('')}</div>`:'<p class="note">ยังไม่มีรายการ</p>'}<p class="note">กม./ลิตร คิดจากเลขไมล์ระหว่างการเติมสองครั้ง เติมเต็มถังทุกครั้งจะแม่นที่สุด</p></div>`;
+  if(owner)return hist;
+  return `<div class="grid two"><div class="panel"><div><h1>เติมน้ำมัน</h1><p class="sub">${S.vehicles.filter(v=>v.fuel).map(v=>esc(v.plate)).join(', ')} · ถ่ายรูป 4 รูป ระบบอ่านตัวเลขจากรูปให้เอง</p></div>
+   <label>ทะเบียนรถ${plateSel('fplate',true,fPlate())}</label>
+   <div class="photos">${FPH.map(([k,n],i)=>`<label class="slot ${fstate.ph[k]?'has':''}"><span class="n">${i+1}</span>${fstate.ph[k]?`<img src="${fstate.ph[k].thumb}" alt="${n}">`:n}<input type="file" accept="image/*" data-fp="${k}" aria-label="${n}"></label>`).join('')}</div>
+   ${aiBlock()}</div>${hist}</div>`};
+V.fuel.bind=()=>{if(owner)return;const fp=$('#fplate');fp.onchange=()=>{fstate.plate=fp.value;render()};
+  $$('[data-fp]').forEach(inp=>inp.onchange=async e=>{const f=e.target.files[0];if(!f)return;const k=inp.dataset.fp;fstate.emp=me;
+    fstate.ph[k]={full:await shrink(f,'',1400),thumb:await shrink(f,FPH.find(x=>x[0]===k)[1]+' '+new Date().toLocaleString('th-TH'))};if(fstate.status==='done'||fstate.status==='error'){fstate.status='';fstate.ai=null}
+    render();if(FPH.every(([x])=>fstate.ph[x])&&sampleApi&&fstate.status!=='reading')readFuel()});
+  $$('[data-ff]').forEach(i=>i.oninput=()=>{const k=i.dataset.ff;fstate.vals[k]=i.value;if(fstate.status==='done'){fstate.edited[k]=String(i.value)!==String(fstate.aiVals[k]??'');i.classList.toggle('edited',!!fstate.edited[k])}const c=$('#fchecks');if(c)c.innerHTML=checksHtml()});
+  const rb=$('#fread');if(rb)rb.onclick=readFuel;const sv=$('#fsave');if(sv)sv.onclick=saveFuel};
+
+// ----- vehicle inspection (10 / 20 / 30) -----
+let vstate={photos:{},items:{}};
+function roundStatusHtml(){const due=currentRound(),nx=nextRound();return `<div class="tbl"><table><tr><th>รถ</th><th>รอบ ${thDate(due)}</th><th>ตรวจล่าสุด</th></tr>${S.vehicles.map(v=>{const c=roundCheck(v.plate,due);const l=S.vchecks.filter(x=>x.plate===v.plate).slice(-1)[0];return `<tr><td>${esc(v.plate)}</td><td>${c?'<span class="chip ok">ตรวจแล้ว</span>':'<span class="chip bad">ยังไม่ตรวจ</span>'}</td><td>${l?thDate(l.date)+' · '+esc(emp(l.emp).name):'-'}</td></tr>`}).join('')}</table></div><p class="note">ตรวจทุกวันที่ 10, 20 และ 30 (เดือนที่ไม่มีวันที่ 30 ใช้วันสุดท้าย) ตรวจล่วงหน้าได้ 2 วัน ถ้ายังไม่ตรวจ ระบบเตือนทุกคนทุกวันจนกว่าจะครบ · รอบถัดไป ${thDate(nx)}</p>`}
+V.vehicle=()=>{const last=S.vchecks.slice(-6).reverse();
+  const hist=`<div class="panel"><h2>ผลตรวจล่าสุด</h2>${last.length?`<div class="list">${last.map(v=>`<div class="item"><div class="grow"><b>${esc(v.plate)}</b> · ${esc(emp(v.emp).name)}<div class="note">${thDate(v.date)} ${v.time} น. · รูป ${v.nPhoto}/7${v.odo?' · '+fmt(v.odo)+' กม.':''}</div>${v.bad.length?`<div>${v.bad.map(b=>`<span class="chip bad">${esc(b)}</span>`).join(' ')}</div>`:''}${v.note?`<div class="note">${esc(v.note)}</div>`:''}</div>${v.bad.length?'<span class="chip bad">ส่งแจ้งซ่อมแล้ว</span>':'<span class="chip ok">พร้อมใช้</span>'}</div>`).join('')}</div>`:'<p class="note">ยังไม่มี</p>'}</div>`;
+  if(owner)return `<div class="stack"><div><h1>ตรวจรถ</h1></div><div class="panel"><h2>สถานะรอบตรวจ</h2>${roundStatusHtml()}</div>${hist}</div>`;
+  const v=vByPlate(vstate.plate||S.vehicles[0].plate);
+  return `<div class="grid two"><div class="panel"><div><h1>ตรวจรถ</h1><p class="sub">ถ่ายรูป 7 รูป และเลือกผลตรวจทุกข้อ ข้อที่ “ผิดปกติ” จะส่งเป็นรายการแจ้งซ่อมให้อัตโนมัติ</p></div>
+   <div class="f2"><label>รถ${plateSel('vplate',false,v.plate)}</label><label>เลขไมล์ปัจจุบัน${v.fuel?'':' (ถ้ามี)'}<input id="vodo" inputmode="numeric" value="${esc(vstate.odo||'')}" placeholder="ดูจากหน้าปัด"></label></div>
+   <div class="photos">${VPHOTOS.map((n,i)=>`<label class="slot ${vstate.photos[i]?'has':''}"><span class="n">${i+1}</span>${vstate.photos[i]?`<img src="${vstate.photos[i]}" alt="${n}">`:n}<input type="file" accept="image/*" data-vp="${i}" aria-label="${n}"></label>`).join('')}</div>
+   <div class="check">${CHECK.map(([g,items])=>`<div class="cgroup">${g}</div>${items.map(it=>{const s=vstate.items[it];return `<div class="ci"><span class="t">${it}</span><span class="seg"><button class="g ${s==='ok'?'on':''}" data-ci="${esc(it)}" data-v="ok">ปกติ</button><button class="b ${s==='bad'?'on':''}" data-ci="${esc(it)}" data-v="bad">ผิดปกติ</button><button class="n ${s==='na'?'on':''}" data-ci="${esc(it)}" data-v="na">ไม่มี</button></span></div>`}).join('')}`).join('')}</div>
+   <label>รายละเอียดสิ่งผิดปกติ<textarea id="vnote">${esc(vstate.note||'')}</textarea></label><button class="btn" id="vsave">ส่งผลตรวจรถ</button></div>
+  <div class="stack"><div class="panel"><h2>สถานะรอบตรวจ</h2>${roundStatusHtml()}</div>${hist}</div></div>`};
+V.vehicle.bind=()=>{if(owner)return;$('#vplate').onchange=e=>{vstate.plate=e.target.value;render()};$('#vodo').oninput=e=>vstate.odo=e.target.value;$('#vnote').oninput=e=>vstate.note=e.target.value;
+  $$('[data-vp]').forEach(inp=>inp.onchange=async e=>{const f=e.target.files[0];if(!f)return;vstate.photos[inp.dataset.vp]=await shrink(f,VPHOTOS[inp.dataset.vp]+' '+new Date().toLocaleString('th-TH'));render()});
+  $$('[data-ci]').forEach(b=>b.onclick=()=>{vstate.items[b.dataset.ci]=b.dataset.v;render()});
+  $('#vsave').onclick=()=>{const plate=$('#vplate').value,v=vByPlate(plate),all=CHECK.flatMap(x=>x[1]),miss=all.filter(i=>!vstate.items[i]),nP=Object.keys(vstate.photos).length,odo=+vstate.odo||0;
+    if(nP<7)return toast('ยังถ่ายรูปไม่ครบ ('+nP+'/7)');if(miss.length)return toast('ยังไม่ได้ตรวจ '+miss.length+' ข้อ');if(v.fuel&&!odo)return toast('กรอกเลขไมล์ปัจจุบัน');
+    const bad=all.filter(i=>vstate.items[i]==='bad'),t=todayStr();S.vchecks.push({id:'v'+Date.now(),emp:me,plate,date:t,time:nowHM(),nPhoto:nP,bad,note:vstate.note||'',odo});
+    bad.forEach(b=>{if(!S.repairs.some(r=>r.plate===plate&&r.title===b&&r.status!=='done'))S.repairs.push({id:'r'+Date.now()+b.length,plate,title:b,source:'ตรวจรถ',status:'open',reportBy:me,reportAt:t,note:vstate.note||''})});
+    updateOdo(plate,odo);notify(`${emp(me).name} ตรวจรถ ${plate}: ${bad.length?'ผิดปกติ '+bad.join(', '):'ปกติทุกข้อ'}`);vstate={photos:{},items:{},plate};save();toast(bad.length?'ส่งผลตรวจและแจ้งซ่อม '+bad.length+' รายการแล้ว':'ส่งผลตรวจแล้ว');render()}};
+
+// ----- repairs & maintenance (everyone can view) -----
+let mPlate=null,repForm=null,repNew=false;
+const RST={open:['bad','แจ้งซ่อม'],pending:['warn','รออนุมัติ'],done:['ok','ซ่อมเสร็จ อนุมัติแล้ว']};
+function repairForm(r){return `<div class="aibox"><b>บันทึกการซ่อม: ${esc(r.title)}</b><div class="f2"><label>วันที่ซ่อม<input type="date" id="rf_date" value="${todayStr()}"></label><label>เลขไมล์<input id="rf_odo" inputmode="numeric" value="${lastOdo(r.plate)||''}"></label><label>อู่ / ร้าน<input id="rf_shop"></label><label>ค่าใช้จ่าย (บาท)<input id="rf_cost" inputmode="decimal"></label></div><label>ทำอะไรไปบ้าง<textarea id="rf_detail"></textarea></label><div><div class="lbl">รูปหลังซ่อม หรือใบเสร็จ</div>${camBox('rfix','environment','sm')}</div><div class="row"><button class="btn" id="rf_save">ส่งให้เจ้าของอนุมัติ</button><button class="btn ghost" id="rf_cancel">ยกเลิก</button></div></div>`}
+function repairItem(r){const[c,n]=RST[r.status];return `<div class="item st-${r.status}">${r.fix&&r.fix.img?`<img class="th" src="${r.fix.img}" alt="">`:''}<div class="grow"><b>${esc(r.plate)} · ${esc(r.title)}</b> <span class="chip ${c}">${n}</span><div class="note">${esc(r.source)} · แจ้งโดย ${esc(emp(r.reportBy).name)} ${thDate(r.reportAt)}${r.note?' · '+esc(r.note):''}</div>
+  ${r.fix?`<div class="note">ซ่อม ${thDate(r.fix.date)} โดย ${esc(emp(r.fix.by).name)} · ${esc(r.fix.shop||'-')} · ${r.fix.cost?fmt(r.fix.cost)+' บาท':''}${r.fix.odo?' · ไมล์ '+fmt(r.fix.odo):''}${r.fix.detail?' · '+esc(r.fix.detail):''}</div>`:''}${r.rejectNote?`<div class="note" style="color:var(--bad)">ไม่อนุมัติ: ${esc(r.rejectNote)}</div>`:''}
+  ${repForm===r.id?repairForm(r):''}</div>
+  ${r.status==='open'&&repForm!==r.id&&!owner?`<button class="btn sm" data-fix="${r.id}">บันทึกการซ่อม</button>`:''}${r.status==='pending'&&owner?`<div class="row"><button class="btn sm" data-apr="${r.id}">อนุมัติ</button><button class="btn sm ghost" data-rej="${r.id}">ไม่อนุมัติ</button></div>`:''}</div>`}
+V.maint=()=>{if(!vByPlate(mPlate))mPlate=S.vehicles[0].plate;const v=vByPlate(mPlate),dis=owner?'':'disabled';
+  const reps=S.repairs.filter(r=>r.plate===mPlate).slice().sort((a,b)=>({open:0,pending:1,done:2}[a.status]-{open:0,pending:1,done:2}[b.status])||(b.reportAt||'').localeCompare(a.reportAt||''));
+  const due=S.intervals.map(it=>({it,r:maintStatus(v,it)})).filter(x=>x.r.st==='over'||x.r.st==='soon');
+  return `<div class="stack"><div><h1>ซ่อมบำรุง</h1><p class="sub">ทุกคนเห็นประวัติซ่อม · สีแดง = แจ้งซ่อม · สีเหลือง = ซ่อมแล้วรออนุมัติ · สีเขียว = เจ้าของอนุมัติแล้ว</p></div>
+   <div class="subnav">${S.vehicles.map(x=>{const n=S.repairs.filter(r=>r.plate===x.plate&&r.status!=='done').length;return `<button data-mp="${esc(x.plate)}" class="${x.plate===mPlate?'on':''}">${esc(x.plate)}${n?`<span class="cnt">${n}</span>`:''}</button>`}).join('')}</div>
+   <div class="grid two"><div class="panel"><div class="row"><h2 style="flex:1">รายการซ่อม ${esc(v.plate)}</h2>${owner?'':`<button class="btn sm ghost" id="repnew">แจ้งซ่อมใหม่</button>`}</div>
+    ${repNew?`<div class="aibox"><b>แจ้งซ่อม ${esc(v.plate)}</b><label>อาการ / สิ่งที่ต้องซ่อม<input id="rn_title" placeholder="เช่น แอร์ไม่เย็น"></label><label>รายละเอียด<textarea id="rn_note"></textarea></label><div class="row"><button class="btn" id="rn_save">ส่งแจ้งซ่อม</button><button class="btn ghost" id="rn_cancel">ยกเลิก</button></div></div>`:''}
+    ${due.length?due.map(({it,r})=>`<div class="item st-open"><div class="grow"><b>ครบกำหนด: ${esc(it.n)}</b> <span class="chip ${r.st==='over'?'bad':'warn'}">${r.st==='over'?'เลยกำหนด':'ใกล้ถึง'}</span><div class="note">${dueText(r)}</div></div>${owner?'':`<button class="btn sm" data-due="${it.k}">บันทึกการซ่อม</button>`}</div>`).join(''):''}
+    ${reps.length?`<div class="list">${reps.map(repairItem).join('')}</div>`:'<p class="note">ยังไม่มีรายการซ่อม</p>'}</div>
+   <div class="panel"><div class="row"><h2 style="flex:1">กำหนดบำรุงรักษา</h2><span class="note">ไมล์ล่าสุด ${lastOdo(v.plate)?fmt(lastOdo(v.plate)):'ยังไม่มี'}</span></div>
+    <div class="tbl"><table><tr><th>รายการ</th><th class="num">ทุก</th><th>ทำล่าสุด (ไมล์)</th><th>วันที่</th><th>สถานะ</th></tr>${S.intervals.map(it=>{const L=(v.last||{})[it.k]||{},r=maintStatus(v,it);return `<tr><td>${esc(it.n)}${it.tip?`<div class="note" style="white-space:normal;max-width:200px">${esc(it.tip)}</div>`:''}</td><td class="num">${every(it)}</td><td><input data-ml="${it.k}|odo" inputmode="numeric" value="${L.odo??''}" style="width:96px" ${dis} aria-label="${esc(it.n)} เลขไมล์"></td><td><input type="date" data-ml="${it.k}|date" value="${L.date||''}" style="width:auto" ${dis} aria-label="${esc(it.n)} วันที่"></td><td>${r.st==='none'?'<span class="chip mut">ยังไม่กรอก</span>':r.st==='over'?`<span class="chip bad">${dueText(r)}</span>`:r.st==='soon'?`<span class="chip warn">${dueText(r)}</span>`:`<span class="chip ok">${dueText(r)}</span>`}</td></tr>`}).join('')}</table></div>
+    ${owner?`<div class="row"><label style="flex-direction:row;align-items:center;gap:8px">เลขไมล์ปัจจุบัน<input id="modo" inputmode="numeric" value="${v.odo||''}" style="width:110px"></label><button class="btn" id="msave">บันทึก</button></div><p class="note">กรอกครั้งล่าสุดที่บำรุงรักษาของรถแต่ละคัน หลังจากนี้ระบบอัปเดตเองเมื่ออนุมัติงานซ่อม</p>`:'<p class="note">เจ้าของเป็นผู้กรอกข้อมูลตั้งต้น</p>'}</div></div>
+   ${owner?`<div class="grid two"><div class="panel"><h2>รอบเตือน (ใช้กับรถทุกคัน)</h2><div class="tbl"><table><tr><th>รายการ</th><th class="num">ทุก กม.</th><th class="num">ทุก เดือน</th></tr>${S.intervals.map(it=>`<tr><td>${esc(it.n)}</td><td class="num"><input data-iv="${it.k}|km" inputmode="numeric" value="${it.km||''}" style="width:84px" aria-label="${esc(it.n)} กม."></td><td class="num"><input data-iv="${it.k}|mo" inputmode="numeric" value="${it.mo||''}" style="width:56px" aria-label="${esc(it.n)} เดือน"></td></tr>`).join('')}</table></div><button class="btn" id="ivsave" style="align-self:flex-start">บันทึกรอบเตือน</button></div>
+    <div class="panel"><h2>เพิ่มรถ</h2><div class="f2"><label>ทะเบียน (ไม่มีให้ตั้งชื่อ)<input id="nvp"></label><label>ประเภท<input id="nvt" placeholder="เช่น รถกระบะ"></label></div><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="nvf" checked> ใช้ระบบเติมน้ำมัน</label><button class="btn ghost" id="nvadd" style="align-self:flex-start">เพิ่มรถ</button></div></div>`:''}</div>`};
+V.maint.bind=()=>{$$('[data-mp]').forEach(b=>b.onclick=()=>{mPlate=b.dataset.mp;repForm=null;repNew=false;render()});const v=vByPlate(mPlate);bindCam('rfix');
+  const rn=$('#repnew');if(rn)rn.onclick=()=>{repNew=true;render()};const rc=$('#rn_cancel');if(rc)rc.onclick=()=>{repNew=false;render()};
+  const rs=$('#rn_save');if(rs)rs.onclick=()=>{const title=$('#rn_title').value.trim();if(!title)return toast('ระบุสิ่งที่ต้องซ่อม');S.repairs.push({id:'r'+Date.now(),plate:v.plate,title,source:'แจ้งซ่อม',status:'open',reportBy:me,reportAt:todayStr(),note:$('#rn_note').value});notify(`${emp(me).name} แจ้งซ่อม ${v.plate}: ${title}`);repNew=false;save();toast('แจ้งซ่อมแล้ว');render()};
+  $$('[data-due]').forEach(b=>b.onclick=()=>{const it=S.intervals.find(x=>x.k===b.dataset.due);let r=S.repairs.find(x=>x.plate===v.plate&&x.maintKey===it.k&&x.status==='open');if(!r){r={id:'r'+Date.now(),plate:v.plate,title:it.n,maintKey:it.k,source:'ครบกำหนด',status:'open',reportBy:me,reportAt:todayStr(),note:''};S.repairs.push(r)}repForm=r.id;render()});
+  $$('[data-fix]').forEach(b=>b.onclick=()=>{repForm=b.dataset.fix;render()});
+  const fc=$('#rf_cancel');if(fc)fc.onclick=()=>{repForm=null;render()};
+  const fs=$('#rf_save');if(fs)fs.onclick=()=>{const r=S.repairs.find(x=>x.id===repForm);const detail=$('#rf_detail').value.trim();if(!detail)return toast('ระบุว่าทำอะไรไปบ้าง');if(!shots.rfix)return toast('ถ่ายรูปหลังซ่อมหรือใบเสร็จ');
+    r.fix={by:me,date:$('#rf_date').value,odo:+$('#rf_odo').value||0,shop:$('#rf_shop').value,cost:+$('#rf_cost').value||0,detail,img:shots.rfix};r.status='pending';r.rejectNote='';delete shots.rfix;notify(`${emp(me).name} บันทึกซ่อม ${r.plate}: ${r.title} รออนุมัติ`);repForm=null;save();toast('ส่งให้เจ้าของอนุมัติแล้ว');render()};
+  $$('[data-apr]').forEach(b=>b.onclick=()=>{approveRepair(b.dataset.apr);render()});
+  $$('[data-rej]').forEach(b=>b.onclick=()=>{const r=S.repairs.find(x=>x.id===b.dataset.rej);r.status='open';r.rejectNote='ให้ตรวจสอบและบันทึกใหม่';save();render()});
+  if(!owner)return;
+  $('#msave').onclick=()=>{v.odo=+$('#modo').value||v.odo;v.last=v.last||{};$$('[data-ml]').forEach(i=>{const[k,f]=i.dataset.ml.split('|');v.last[k]=v.last[k]||{};v.last[k][f]=f==='odo'?(i.value===''?'':+i.value):i.value});updateOdo(v.plate,v.odo);save();toast('บันทึกแล้ว');render()};
+  $('#ivsave').onclick=()=>{$$('[data-iv]').forEach(i=>{const[k,f]=i.dataset.iv.split('|');S.intervals.find(x=>x.k===k)[f]=+i.value||0});save();toast('บันทึกแล้ว');render()};
+  $('#nvadd').onclick=()=>{const p=$('#nvp').value.trim();if(!p)return toast('กรอกทะเบียนหรือชื่อรถ');if(vByPlate(p))return toast('มีรถนี้แล้ว');S.vehicles.push({plate:p,type:$('#nvt').value,fuel:$('#nvf').checked,odo:0,last:{},notified:{}});mPlate=p;save();toast('เพิ่มรถแล้ว');render()}};
+function approveRepair(id){const r=S.repairs.find(x=>x.id===id);r.status='done';r.approvedAt=todayStr();const v=vByPlate(r.plate);
+  if(r.maintKey&&v){v.last=v.last||{};v.last[r.maintKey]={odo:r.fix.odo||lastOdo(r.plate),date:r.fix.date};if(v.notified)delete v.notified[r.maintKey]}if(r.fix&&r.fix.odo)updateOdo(r.plate,r.fix.odo);
+  notify(`อนุมัติงานซ่อม ${r.plate}: ${r.title}`);save();toast('อนุมัติแล้ว สถานะเป็นสีเขียว')}
+
+// ----- leave · OT · time fix (own data only) -----
+let lsub='leave';
+function used(id,qk){const y=todayStr().slice(0,4);return S.leaves.filter(l=>l.emp===id&&qKey(l.type)===qk&&l.status==='อนุมัติ'&&l.from.startsWith(y)).reduce((a,l)=>a+l.days,0)}
+const chipLeave=s=>s==='อนุมัติ'||s==='approved'?'<span class="chip ok">อนุมัติ</span>':s==='ไม่อนุมัติ'||s==='rejected'?'<span class="chip bad">ไม่อนุมัติ</span>':'<span class="chip warn">รออนุมัติ</span>';
+function workdays(a,b,e){let n=0;for(let d=a;d<=b;d=addDays(d,1))if(!isOff(e,d))n++;return n}
+let ldoc='';
+V.leave=()=>{if(owner)return `<div class="panel"><h1>ลา · OT</h1><p class="sub">อนุมัติคำขอทั้งหมดได้ในแท็บผู้บริหาร</p><a class="btn" href="#owner" data-go-approve style="align-self:flex-start">ไปหน้าอนุมัติ</a></div>`;
+  const e=emp(me),q=S.quota[e.pos]||{sick:30,personal:3,annual:6},t=todayStr();
+  const tabs=[['leave','ขอลา'],['ot','ขอ OT'],['fix','ขอแก้เวลา'],['hist','ประวัติของฉัน']];
+  let body='';
+  if(lsub==='leave')body=`<div class="panel"><div class="stats">${LEAVE_TYPES.filter(x=>!x.quota).map(x=>`<div class="stat"><b>${(q[x.k]||0)-used(me,x.k)}</b><span>${x.n} คงเหลือ (ใช้ ${used(me,x.k)}/${q[x.k]||0})</span></div>`).join('')}</div>
+    <label>ประเภท<select id="lt">${LEAVE_TYPES.map(x=>`<option value="${x.k}">${x.n}</option>`).join('')}</select></label>
+    <div class="f2"><label>ตั้งแต่วันที่<input type="date" id="lf" value="${t}"></label><label>ถึงวันที่<input type="date" id="lto" value="${t}"></label></div>
+    <label>ช่วงเวลา<select id="lh"><option value="1">เต็มวัน</option><option value="am">ครึ่งวันเช้า</option><option value="pm">ครึ่งวันบ่าย</option></select></label>
+    <label>เหตุผล<textarea id="lr"></textarea></label>
+    <label id="ldocl">แนบเอกสาร <span id="ldoch">(ใบรับรองแพทย์ถ้าลาป่วยตั้งแต่ ${S.rules.sickCertDays} วัน)</span><input type="file" id="ldoc" accept="image/*,application/pdf"></label>
+    <p class="note">นัดแพทย์: ให้แนบใบนัดและยื่นทันทีที่ได้ใบนัดจากการตรวจครั้งล่าสุด · ลากิจแจ้งล่วงหน้า ${S.rules.personalNotice} วัน · พักร้อนแจ้งล่วงหน้า ${S.rules.annualNotice} วัน · ไม่สแกนเข้างานและไม่มีใบลาที่อนุมัติ ถือว่าขาดงาน</p>
+    <button class="btn" id="lsend">ส่งคำขอลา</button></div>`;
+  if(lsub==='ot'){const today=S.ots.find(o=>o.emp===me&&o.date===t);const dl=e.end?hm(mins(e.end)-15):'';
+    body=!e.ot?`<div class="panel"><p>ตำแหน่งของคุณไม่มี OT</p></div>`:today?`<div class="panel"><h2>OT วันนี้</h2><p><b>${esc(today.task)}</b> ${chipLeave(today.status)}</p>${today.before?`<img class="th" src="${today.before}" alt="รูปก่อนทำ" style="width:120px;height:90px;object-fit:cover;border-radius:8px">`:''}
+      ${today.status!=='rejected'&&!today.after?`<div><div class="lbl">รูปหลังทำ (ส่งก่อนลงเวลาเลิกงาน)</div>${camBox('otafter','environment')}</div><button class="btn" id="otafter_send">ส่งรูปหลังทำ</button>`:today.after?'<p class="note">ส่งรูปหลังทำแล้ว</p>':''}</div>`
+     :`<div class="panel"><h2>ขอเปิด OT วันนี้</h2><p class="note">ต้องขอภายใน ${dl} น. (ก่อนเลิกงาน 15 นาที) · เวลา OT จะนำไปชดเชยเวลาสายของเดือนก่อน แล้วส่วนที่เหลือจึงคิดเป็น OT</p>
+      <label>งานที่จะทำ<textarea id="ottask" placeholder="เช่น ล้างถังน้ำมัน 20 ใบ"></textarea></label><div><div class="lbl">รูปก่อนทำ</div>${camBox('otbefore','environment')}</div><button class="btn" id="otsend">ส่งคำขอ OT</button></div>`}
+  if(lsub==='fix')body=`<div class="panel"><h2>ขอแก้เวลา (ลืมสแกน)</h2><div class="f2"><label>วันที่<input type="date" id="fxd" value="${t}"></label><label>รายการ<select id="fxp">${PUNCH.map(x=>`<option value="${x.k}">${x.n}</option>`).join('')}</select></label><label>เวลาจริง<input type="time" id="fxt"></label></div><label>เหตุผล<textarea id="fxr"></textarea></label><button class="btn" id="fxsend">ส่งคำขอ</button><p class="note">เจ้าของต้องอนุมัติก่อน เวลาที่แก้จะติดป้าย “แก้ไขเวลา”</p></div>`;
+  if(lsub==='hist'){const L=S.leaves.filter(l=>l.emp===me).slice().reverse(),O=S.ots.filter(o=>o.emp===me).slice().reverse(),F=S.fixes.filter(f=>f.emp===me).slice().reverse();
+    body=`<div class="panel"><h2>การลา</h2>${L.length?`<div class="list">${L.map(l=>`<div class="item"><div class="grow"><b>${ltName(l.type)} ${l.days} วัน</b><div class="note">${thDate(l.from)}${l.to!==l.from?' – '+thDate(l.to):''} · ${esc(l.reason)}${l.doc?' · แนบเอกสารแล้ว':''}</div></div>${chipLeave(l.status)}</div>`).join('')}</div>`:'<p class="note">ไม่มี</p>'}
+     <h2>OT</h2>${O.length?`<div class="list">${O.map(o=>`<div class="item"><div class="grow"><b>${thDate(o.date)}</b><div class="note">${esc(o.task)}${o.after?' · ส่งรูปหลังทำแล้ว':''}</div></div>${chipLeave(o.status)}</div>`).join('')}</div>`:'<p class="note">ไม่มี</p>'}
+     <h2>ขอแก้เวลา</h2>${F.length?`<div class="list">${F.map(f=>`<div class="item"><div class="grow"><b>${thDate(f.date)} ${PUNCH.find(x=>x.k===f.punch).n} ${f.time}</b><div class="note">${esc(f.reason)}</div></div>${chipLeave(f.status)}</div>`).join('')}</div>`:'<p class="note">ไม่มี</p>'}</div>`}
+  return `<div class="stack"><div><h1>ลา · OT</h1><p class="sub">${esc(e.name)} · เห็นเฉพาะข้อมูลของตัวเอง</p></div><div class="subnav">${tabs.map(([k,n])=>`<button data-ls="${k}" class="${lsub===k?'on':''}">${n}</button>`).join('')}</div>${body}</div>`};
+V.leave.bind=()=>{if(owner)return;$$('[data-ls]').forEach(b=>b.onclick=()=>{lsub=b.dataset.ls;render()});const e=emp(me),t=todayStr();
+  const lt=$('#lt');if(lt){const upd=()=>{const d=lt.value==='doctor';$('#ldoch').textContent=d?'(ต้องแนบใบนัดแพทย์)':`(ใบรับรองแพทย์ถ้าลาป่วยตั้งแต่ ${S.rules.sickCertDays} วัน)`};lt.onchange=upd;upd();
+    $('#ldoc').onchange=async ev=>{const f=ev.target.files[0];ldoc=f?(f.type.startsWith('image/')?await shrink(f,'',900):f.name):''};
+    $('#lsend').onclick=()=>{const type=lt.value,from=$('#lf').value,to=$('#lto').value,h=$('#lh').value,reason=$('#lr').value.trim();if(!reason)return toast('ระบุเหตุผล');if(to<from)return toast('วันที่สิ้นสุดต้องไม่ก่อนวันเริ่ม');
+      const days=h==='1'?workdays(from,to,e):0.5,ahead=Math.round((new Date(from)-new Date(t))/864e5);
+      if(type==='doctor'&&!ldoc)return toast('แนบใบนัดแพทย์ก่อนส่ง');if(type==='personal'&&ahead<S.rules.personalNotice)return toast('ลากิจต้องแจ้งล่วงหน้า '+S.rules.personalNotice+' วัน');if(type==='annual'&&ahead<S.rules.annualNotice)return toast('ลาพักร้อนต้องแจ้งล่วงหน้า '+S.rules.annualNotice+' วัน');
+      if(type==='sick'&&days>=S.rules.sickCertDays&&!ldoc)return toast('ลาป่วย '+days+' วัน ต้องแนบใบรับรองแพทย์');const qk=qKey(type),rem=((S.quota[e.pos]||{})[qk]||0)-used(me,qk);if(days>rem)return toast('วันลาคงเหลือไม่พอ (เหลือ '+rem+' วัน)');
+      S.leaves.push({id:'l'+Date.now(),emp:me,type,from,to,days,half:h==='1'?'':h,reason,doc:ldoc,status:'รออนุมัติ',at:t});ldoc='';notify(`${e.name} ขอ${ltName(type)} ${days} วัน (${thDate(from)})${type==='doctor'?' แนบใบนัดแล้ว':''}`);save();toast('ส่งคำขอแล้ว');lsub='hist';render()}}
+  bindCam('otbefore');bindCam('otafter');
+  const os=$('#otsend');if(os)os.onclick=()=>{const task=$('#ottask').value.trim();if(!task)return toast('ระบุงานที่จะทำ');if(!shots.otbefore)return toast('ถ่ายรูปก่อนทำ');
+    if(!(S.punches[me+'|'+t]||{}).in)return toast('ต้องลงเวลาเข้างานวันนี้ก่อน');if(!testMode()&&nowHM()>hm(mins(e.end)-15))return toast('เลยเวลาขอ OT แล้ว (ต้องขอภายใน '+hm(mins(e.end)-15)+' น.)');
+    S.ots.push({id:'o'+Date.now(),emp:me,date:t,task,before:shots.otbefore,reqAt:nowHM(),status:'pending'});delete shots.otbefore;notify(`${e.name} ขอเปิด OT: ${task}`);save();toast('ส่งคำขอ OT แล้ว');render()};
+  const oa=$('#otafter_send');if(oa)oa.onclick=()=>{if(!shots.otafter)return toast('ถ่ายรูปหลังทำก่อน');const o=S.ots.find(x=>x.emp===me&&x.date===t);o.after=shots.otafter;o.afterAt=nowHM();delete shots.otafter;notify(`${e.name} ส่งรูปหลังทำ OT`);save();toast('ส่งรูปแล้ว');render()};
+  const fx=$('#fxsend');if(fx)fx.onclick=()=>{const time=$('#fxt').value,reason=$('#fxr').value.trim();if(!time||!reason)return toast('กรอกเวลาและเหตุผล');S.fixes.push({id:'f'+Date.now(),emp:me,date:$('#fxd').value,punch:$('#fxp').value,time,reason,status:'pending'});notify(`${e.name} ขอแก้เวลา ${thDate($('#fxd').value)}`);save();toast('ส่งคำขอแล้ว');lsub='hist';render()}};
+
+// ----- calendar -----
+let calY=new Date().getFullYear(),calM=new Date().getMonth(),calSel=null;
+const ETYPES={meeting:'ประชุม',training:'อบรม',holiday:'วันหยุดบริษัท',process:'กำหนดงาน',other:'อื่น ๆ'};
+let calView='all',planOpen=null;
+function calItems(y,m){const map={},first=ds(new Date(y,m,1)),last=ds(new Date(y,m+1,0)),hr=calView!=='trip',tr=calView!=='hr',add=(d,o)=>{(map[d]=map[d]||[]).push(o)};
+  if(tr)S.plans.filter(p=>p.status!=='cancelled'&&p.date>=first&&p.date<=last).forEach(p=>add(p.date,{cls:'e-trip',label:'ออกเก็บ '+empNames(p.drivers)+' · '+p.area,sub:(p.custs||[]).length+' ร้าน · '+PST[planStatus(p)][1],pid:p.id}));
+  if(!hr)return map;
+  S.events.forEach(e=>{if(e.date>=first&&e.date<=last)add(e.date,{cls:'e-'+e.type,label:(e.time?e.time+' ':'')+e.title,sub:[ETYPES[e.type],e.who,e.note].filter(Boolean).join(' · '),id:e.id})});
+  S.leaves.filter(l=>l.status!=='ไม่อนุมัติ'&&mine(l)).forEach(l=>{for(let d=l.from;d<=l.to;d=addDays(d,1))if(d>=first&&d<=last)add(d,{cls:l.status==='อนุมัติ'?'e-leave':'e-pending',label:(owner?emp(l.emp).name+' ':'')+ltName(l.type),sub:l.status})});
+  roundDates(y,m).forEach(d=>add(d,{cls:'e-process',label:'รอบตรวจรถ',sub:'ตรวจรถทุกคันให้ครบ'}));
+  add(last,{cls:'e-kpi',label:'ประเมินผลงาน',sub:'เจ้าของประเมินพนักงาน'});
+  (owner?staff():[emp(me)]).filter(e=>e.offRule!=='none').forEach(e=>{for(let d=first;d<=last;d=addDays(d,1))if(isOff(e,d)&&!S.events.some(x=>x.type==='holiday'&&x.date===d))add(d,{cls:'e-off',label:owner?'หยุด '+e.name:'วันหยุดของฉัน',sub:offRuleText(e)})});
+  return map}
+V.calendar=()=>{const map=calItems(calY,calM),t=todayStr(),pre=ds(new Date(calY,calM,1)).slice(0,7);if(!calSel||calSel.slice(0,7)!==pre)calSel=t.slice(0,7)===pre?t:pre+'-01';
+  const sd=new Date(calY,calM,1).getDay(),n=new Date(calY,calM+1,0).getDate();let cells='';for(let i=0;i<sd;i++)cells+='<div class="cd blank"></div>';
+  for(let d=1;d<=n;d++){const k=ds(new Date(calY,calM,d)),its=map[k]||[];cells+=`<button class="cd${k===t?' today':''}${k===calSel?' sel':''}${new Date(calY,calM,d).getDay()===0?' sun':''}" data-day="${k}" aria-label="${thDate(k)} ${its.length} รายการ"><span class="dn">${d}</span><span class="evs">${its.slice(0,3).map(i=>`<i class="ev ${i.cls}">${esc(i.label)}</i>`).join('')}${its.length>3?`<i class="more">+${its.length-3}</i>`:''}</span></button>`}
+  const day=map[calSel]||[],op=planOpen&&planById(planOpen);
+  const legend=[['e-trip','ออกเก็บ'],['e-meeting','ประชุม'],['e-training','อบรม'],['e-holiday','วันหยุดบริษัท'],['e-off','วันหยุดประจำสัปดาห์'],['e-leave','ลา'],['e-pending','รออนุมัติ'],['e-process','รอบตรวจรถ'],['e-kpi','ประเมิน']].filter(([c])=>calView==='all'||(calView==='trip')===(c==='e-trip'));
+  return `<div class="stack"><div class="row"><div style="flex:1;min-width:200px"><h1>ปฏิทิน</h1><p class="sub">แผนออกเก็บ และงาน HR: ประชุม วันหยุด วันลา รอบตรวจรถ</p></div>
+   <div class="row"><button class="btn sm ghost" id="cprev" aria-label="เดือนก่อน">‹</button><b class="mname">${thMonth(pre)}</b><button class="btn sm ghost" id="cnext" aria-label="เดือนถัดไป">›</button><button class="btn sm ghost" id="ctoday">วันนี้</button></div></div>
+  <div class="subnav">${[['all','ทั้งหมด'],['trip','ออกเก็บ'],['hr','HR']].map(([k,n])=>`<button data-cv="${k}" class="${calView===k?'on':''}">${n}</button>`).join('')}</div>
+  <div class="panel"><div class="legend">${legend.map(([c,n])=>`<span><i class="sw ${c}"></i>${n}</span>`).join('')}</div>
+   <div class="cal">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(d=>`<div class="dow">${d}</div>`).join('')}${cells}</div></div>
+  <div class="grid two"><div class="panel"><h2>${thDateLong(calSel)}</h2>${day.length?`<div class="list">${day.map(i=>`<div class="item"><i class="sw ${i.cls}" style="margin-top:7px"></i><div class="grow"><b>${esc(i.label)}</b><div class="note">${esc(i.sub||'')}</div></div>${i.pid?`<button class="btn sm ${planOpen===i.pid?'':'ghost'}" data-popen="${i.pid}">เปิดแผน</button>`:''}${owner&&i.id?`<button class="btn sm ghost" data-del="${i.id}">ลบ</button>`:''}</div>`).join('')}</div>`:'<p class="note">ไม่มีรายการ</p>'}</div>
+   <div class="stack">${calView!=='hr'?`<div class="panel"><h2>เพิ่มแผนออกเก็บ</h2>${newPlanForm('cp',calSel)}</div>`:''}
+   ${owner&&calView!=='trip'?`<div class="panel"><h2>เพิ่มนัดหมาย HR</h2><label>หัวข้อ<input id="evt"></label><div class="f2"><label>ประเภท<select id="evy">${Object.entries(ETYPES).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label><label>วันที่<input type="date" id="evd" value="${calSel}"></label><label>เวลา<input type="time" id="evtime"></label><label>ผู้เข้าร่วม<input id="evw" placeholder="ทุกคน หรือระบุชื่อ"></label></div><label>รายละเอียด<textarea id="evn"></textarea></label><button class="btn" id="evadd">เพิ่มนัดหมาย</button><p class="note">“วันหยุดบริษัท” จะเป็นวันหยุดของทุกคนอัตโนมัติ</p></div>`:''}</div></div>
+  ${op?planEditor(op):''}</div>`};
+V.calendar.bind=()=>{$('#cprev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}calSel=null;planOpen=null;render()};$('#cnext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}calSel=null;planOpen=null;render()};
+  $('#ctoday').onclick=()=>{const d=new Date();calY=d.getFullYear();calM=d.getMonth();calSel=todayStr();render()};$$('[data-day]').forEach(b=>b.onclick=()=>{calSel=b.dataset.day;planOpen=null;render()});
+  $$('[data-cv]').forEach(b=>b.onclick=()=>{calView=b.dataset.cv;render()});
+  $$('[data-popen]').forEach(b=>b.onclick=()=>{planOpen=planOpen===b.dataset.popen?null:b.dataset.popen;render();const el=$('[data-map]');if(el)el.scrollIntoView({block:'center'})});
+  $$('[data-del]').forEach(b=>b.onclick=()=>{S.events=S.events.filter(e=>e.id!==b.dataset.del);save();render()});bindPlanEditors();
+  const a=$('#evadd');if(a)a.onclick=()=>{const title=$('#evt').value.trim(),date=$('#evd').value;if(!title||!date)return toast('กรอกหัวข้อและวันที่');S.events.push({id:'ev'+Date.now(),title,type:$('#evy').value,date,time:$('#evtime').value,who:$('#evw').value,note:$('#evn').value});const d=new Date(date+'T00:00');calY=d.getFullYear();calM=d.getMonth();calSel=date;save();toast('เพิ่มแล้ว');render()}};
+
+// ----- org chart (generated from staff data) -----
+const isHead=e=>/head/i.test(e.pos);
+const deptOf=p=>/ขับรถ/.test(p)?'ฝ่ายรับซื้อและขนส่ง':/พ่อบ้าน|แม่บ้าน|ช่าง/.test(p)?'ฝ่ายอาคารและซ่อมบำรุง':'ฝ่ายสำนักงาน';
+const DEPT_DESC={'ฝ่ายรับซื้อและขนส่ง':'รับซื้อน้ำมันพืชใช้แล้วจากร้านค้า','ฝ่ายอาคารและซ่อมบำรุง':'ความสะอาด ความปลอดภัย ซ่อมทั่วไป','ฝ่ายสำนักงาน':'เอกสาร ยอดรับซื้อ การเงิน'};
+V.org=()=>{const heads=staff().filter(isHead),act=staff().filter(e=>!isHead(e)),depts={};act.forEach(e=>{(depts[deptOf(e.pos)]=depts[deptOf(e.pos)]||[]).push(e)});
+  const node=e=>`<li><div class="node"><div class="n">${esc(e.name)}</div><div class="p">${esc(e.pos)}</div><div class="d">${shiftText(e)}</div><div class="d">${esc(offRuleText(e))}</div></div></li>`;
+  return `<div class="panel"><div><h1>ผังองค์กร</h1><p class="sub">บริษัท เฮงเล้ง ไบโอเอนเนอร์ยี่ · สร้างจากข้อมูลพนักงานในระบบ เจ้าของปรับตำแหน่งได้ในแท็บผู้บริหาร</p></div>
+   <div class="org"><ul class="tree"><li><div class="node top"><div class="p">เจ้าของกิจการ / ผู้บริหาร</div><div class="d">อนุมัติการลา OT งานซ่อม · ประเมินผลทุกเดือน</div></div>${heads.length?`<ul><li>${heads.map(e=>`<div class="node" style="border-color:var(--oil)"><div class="n">${esc(e.name)}</div><div class="p">${esc(e.pos)}</div><div class="d">ดูแลการปฏิบัติงานทุกฝ่าย</div><div class="d">${shiftText(e)} · ${esc(offRuleText(e))}</div></div>`).join('')}`:''}<ul>
+    ${Object.keys(DEPT_DESC).filter(d=>depts[d]||d==='ฝ่ายรับซื้อและขนส่ง').map(d=>`<li><div class="node"><div class="p">${d}</div><div class="d">${DEPT_DESC[d]}</div>${d==='ฝ่ายรับซื้อและขนส่ง'?`<div class="d">รถ: ${S.vehicles.map(v=>esc(v.plate)).join(', ')}</div>`:''}</div><ul>${(depts[d]||[]).map(node).join('')}${d==='ฝ่ายรับซื้อและขนส่ง'?'<li><div class="node free"><div class="n">คนขับ Freelance</div><div class="d">จ้างรายเที่ยวตามสัญญา</div></div></li>':''}</ul></li>`).join('')}
+   </ul>${heads.length?'</li></ul>':''}</li></ul></div>
+   <p class="note">จตุพลทำงานขับรถเป็นหลัก และช่วยงานไฟฟ้า/ซ่อมบำรุงของฝ่ายอาคาร · ลำดับการบังคับบัญชาเป็นร่างแรก แจ้งได้ถ้าต้องการปรับ</p></div>`};
+// ----- owner -----
+let osub='approve',oYm=null,oEmp=null,kEmp=null;
+const O={};
+O.approve=()=>{const L=S.leaves.filter(l=>l.status==='รออนุมัติ'),OT=S.ots.filter(o=>o.status==='pending'),F=S.fixes.filter(f=>f.status==='pending'),R=S.repairs.filter(r=>r.status==='pending');
+  return `<div class="grid two">
+  <div class="panel"><h2>การลา (${L.length})</h2>${L.length?`<div class="list">${L.map(l=>{const e=emp(l.emp),qk=qKey(l.type),rem=((S.quota[e.pos]||{})[qk]||0)-used(l.emp,qk);return `<div class="item">${l.doc&&/^(data:|ph:)/.test(l.doc)?`<img class="th" src="${l.doc}" alt="เอกสารแนบ">`:''}<div class="grow"><b>${esc(e.name)} · ${ltName(l.type)} ${l.days} วัน</b><div class="note">${thDate(l.from)}${l.to!==l.from?' – '+thDate(l.to):''} · คงเหลือ ${rem} วัน${l.doc?' · แนบเอกสาร':''}</div><div>${esc(l.reason)}</div></div><div class="row"><button class="btn sm" data-al="${l.id}">อนุมัติ</button><button class="btn sm ghost" data-rl="${l.id}">ไม่อนุมัติ</button></div></div>`}).join('')}</div>`:'<p class="note">ไม่มี</p>'}</div>
+  <div class="panel"><h2>OT (${OT.length})</h2>${OT.length?`<div class="list">${OT.map(o=>`<div class="item">${o.before?`<img class="th" src="${o.before}" alt="รูปก่อนทำ">`:''}<div class="grow"><b>${esc(emp(o.emp).name)} · ${thDate(o.date)}</b><div class="note">ขอเมื่อ ${o.reqAt} น. · เลิกงานปกติ ${emp(o.emp).end} น.</div><div>${esc(o.task)}</div></div><div class="row"><button class="btn sm" data-ao="${o.id}">อนุมัติ</button><button class="btn sm ghost" data-ro="${o.id}">ไม่อนุมัติ</button></div></div>`).join('')}</div>`:'<p class="note">ไม่มี</p>'}</div>
+  <div class="panel"><h2>งานซ่อม (${R.length})</h2>${R.length?`<div class="list">${R.map(repairItem).join('')}</div>`:'<p class="note">ไม่มี</p>'}</div>
+  <div class="panel"><h2>ขอแก้เวลา (${F.length})</h2>${F.length?`<div class="list">${F.map(f=>`<div class="item"><div class="grow"><b>${esc(emp(f.emp).name)} · ${thDate(f.date)} ${PUNCH.find(x=>x.k===f.punch).n} ${f.time} น.</b><div>${esc(f.reason)}</div></div><div class="row"><button class="btn sm" data-af="${f.id}">อนุมัติ</button><button class="btn sm ghost" data-rf="${f.id}">ไม่อนุมัติ</button></div></div>`).join('')}</div>`:'<p class="note">ไม่มี</p>'}</div></div>`};
+O.time=()=>{const ym=oYm||todayStr().slice(0,7);const rows=staff().map(e=>({e,m:monthCalc(e,ym)}));const sel=oEmp&&emp(oEmp);
+  return `<div class="panel"><div class="row"><h2 style="flex:1">เวลาทำงาน ${thMonth(ym)}</h2><input type="month" id="oym" value="${ym}" style="width:auto"></div>
+   <div class="tbl"><table><tr><th>ชื่อ</th><th>เวลางาน</th><th class="num">มา</th><th class="num">ขาด</th><th class="num">ลา</th><th class="num">สาย (ครั้ง)</th><th class="num">สายรวม</th><th class="num">ชดเชยจากหลังเลิกงาน</th><th class="num">ชดเชยจาก OT</th><th class="num">ยังขาด</th><th class="num">OT ที่จ่าย</th><th class="num">ลงเวลานอกพื้นที่</th></tr>
+   ${rows.map(({e,m})=>e.flex?`<tr><td><button class="lnk" data-oe="${e.id}">${esc(e.name)}</button></td><td>ยืดหยุ่น</td><td class="num">${m.present}</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">ไม่มี OT</td><td class="num">${m.outside?`<span class="chip warn">${m.outside} ครั้ง</span>`:0}</td></tr>`
+     :`<tr class="${oEmp===e.id?'on':''}"><td><button class="lnk" data-oe="${e.id}">${esc(e.name)}</button></td><td>${shiftText(e)}</td><td class="num">${m.present}</td><td class="num">${m.absent?`<span class="chip bad">${m.absent}</span>`:0}</td><td class="num">${m.leave}</td><td class="num">${m.lateDays}</td><td class="num">${dur(m.late)}</td><td class="num">${dur(m.fromExtra)}</td><td class="num">${dur(m.fromOT)}</td><td class="num">${m.short?`<span class="chip bad">${dur(m.short)}</span>`:'<span class="chip ok">ครบ</span>'}</td><td class="num">${dur(m.otPaid)}</td><td class="num">${m.outside?`<span class="chip warn">${m.outside} ครั้ง</span>`:0}</td></tr>`).join('')}</table></div>
+   <p class="note">วิธีคิด: เวลาสายของทั้งเดือนต้องชดเชย 1:1 ก่อน โดยใช้เวลาหลังเลิกงานก่อน แล้วจึงใช้เวลา OT ที่อนุมัติ ส่วนที่เหลือจึงเป็น OT ที่จ่าย · “ยังขาด” คือเวลาที่ยังไม่ได้ชดเชย</p>
+   ${sel?`<h3>รายวัน: ${esc(sel.name)}</h3>${dayRows(sel,monthCalc(sel,ym).days.slice().reverse())}`:''}</div>`};
+let fxDate=null;
+O.fixday=()=>{const d=fxDate||todayStr();return `<div class="panel"><div class="row"><h2 style="flex:1">แก้เวลาลงงาน</h2><input type="date" id="fxday" value="${d}" style="width:auto" aria-label="วันที่"></div>
+  <p class="note">เจ้าของแก้เวลาของพนักงานได้โดยตรง เวลาที่แก้จะติดป้าย “แก้ไขเวลา” · ช่องว่าง = ไม่มีการลงเวลา</p>
+  <div class="row"><button class="btn ghost sm" id="fxall">ตั้งให้ทุกคนตรงเวลา</button><span class="note">ระบบเติมเวลาเข้า พัก บ่าย และเลิกงานตามเวลางานของแต่ละคน ตรวจดูก่อน แล้วกดบันทึก</span></div>
+  <div class="tbl"><table><tr><th>ชื่อ</th><th>เวลางาน</th>${PUNCH.map(x=>`<th>${x.n}</th>`).join('')}</tr>${staff().map(e=>{const p=S.punches[e.id+'|'+d]||{};return `<tr><td>${esc(e.name)}</td><td>${shiftText(e)}</td>${PUNCH.map(x=>`<td><input type="time" data-fx="${e.id}|${x.k}" value="${p[x.k]?p[x.k].time:''}" style="width:auto" aria-label="${esc(e.name)} ${x.n}"></td>`).join('')}</tr>`}).join('')}</table></div>
+  <button class="btn" id="fxsave" style="align-self:flex-start">บันทึกเวลา</button></div>`};
+O.roster=()=>{const ym=oYm||todayStr().slice(0,7);const[y,m]=ym.split('-').map(Number);const sats=[];for(let d=1;d<=new Date(y,m,0).getDate();d++){const k=ym+'-'+pad(d);if(new Date(k+'T00:00').getDay()===6)sats.push(k)}
+  return `<div class="panel"><div class="row"><h2 style="flex:1">จัดวันหยุด ${thMonth(ym)}</h2><input type="month" id="oym" value="${ym}" style="width:auto"></div>
+   <p class="note">หยุดสัปดาห์ละ 1 วัน ระบบสลับเสาร์/อาทิตย์ให้เองทุกเดือน เปลี่ยนรายเดือนได้ที่นี่ · ชนิษฐาหยุดทุกวันอาทิตย์และเสาร์เว้นเสาร์ · วันหยุดบริษัทเพิ่มได้ในปฏิทิน</p>
+   <div class="tbl"><table><tr><th>ชื่อ</th><th>กติกา</th><th>เดือนนี้หยุด</th></tr>${staff().map(e=>`<tr><td>${esc(e.name)}</td><td style="white-space:normal">${esc(offRuleText(e).split(' (')[0])}</td><td>${e.offRule==='alt'?`<select data-ros="${e.id}" style="width:auto"><option value="sun" ${offDayFor(e,ym)==='sun'?'selected':''}>ทุกวันอาทิตย์</option><option value="sat" ${offDayFor(e,ym)==='sat'?'selected':''}>ทุกวันเสาร์</option></select>`
+     :e.offRule==='sunAltSat'?`<div class="row">${sats.map(s=>`<label style="flex-direction:row;align-items:center;gap:4px"><input type="checkbox" data-sat="${e.id}|${s}" ${isOff(e,s)?'checked':''}> เสาร์ ${+s.slice(8)}</label>`).join('')}</div>`:'-'}</td></tr>`).join('')}</table></div>
+   <p class="note">ช่องที่ติ๊ก = วันหยุด</p></div>`};
+O.kpi=()=>{const st=staff();if(!st.find(e=>e.id===kEmp))kEmp=st[0].id;const ym=todayStr().slice(0,7);
+  const calc=id=>{const e=emp(id),m=monthCalc(e,ym),k=S.kpi[id+'|'+ym]||{target:0,actual:0,errors:0,o:[3,3,3,3,3]};const disc=e.flex?30:Math.max(0,30-m.absent*10-m.lateDays-Math.ceil(m.short/30)*2);const perf=k.target?Math.min(30,30*k.actual/k.target):20;const err=Math.max(0,15-k.errors*5);const own=k.o.reduce((a,b)=>a+b,0);const tot=Math.round(disc+perf+err+own);return{m,k,disc,perf,err,own,tot,g:tot>=90?'A':tot>=80?'B':tot>=70?'C':tot>=60?'D':'E'}};
+  const r=calc(kEmp);
+  return `<div class="grid two"><div class="panel"><h2>สรุปเดือน ${thMonth(ym)}</h2><div class="tbl"><table><tr><th>ชื่อ</th><th class="num">ขาด</th><th class="num">สาย</th><th class="num">ยังขาดชดเชย</th><th class="num">คะแนน</th><th>เกรด</th></tr>${st.map(e=>{const x=calc(e.id);return `<tr class="${e.id===kEmp?'on':''}"><td><button class="lnk" data-ke="${e.id}">${esc(e.name)}</button></td><td class="num">${x.m.absent}</td><td class="num">${x.m.lateDays}</td><td class="num">${dur(x.m.short)}</td><td class="num">${x.tot}</td><td><span class="chip ${x.g<='B'?'ok':x.g==='C'?'warn':'bad'}">${x.g}</span></td></tr>`}).join('')}</table></div>
+   <p class="note">วินัย 30 (หักขาดวันละ 10 · สายครั้งละ 1 · เวลาที่ยังไม่ชดเชยทุก 30 นาทีหัก 2) · ผลงานเทียบเป้า 30 · ความผิดพลาด 15 · เจ้าของประเมิน 25</p></div>
+   <div class="panel"><div class="row"><h2 style="flex:1">${esc(emp(kEmp).name)}</h2><span class="grade">${r.tot} · ${r.g}</span></div>
+   ${[['วินัย (อัตโนมัติ)',r.disc,30],['ผลงานเทียบเป้า',r.perf,30],['ความผิดพลาด',r.err,15],['เจ้าของประเมิน',r.own,25]].map(([n,v,m])=>`<div><div class="row" style="justify-content:space-between;font-size:13.5px"><span>${n}</span><span>${v.toFixed(0)}/${m}</span></div><div class="bar"><i style="width:${v/m*100}%"></i></div></div>`).join('')}
+   <div class="f2"><label>เป้า (ลิตร)<input id="kt" inputmode="numeric" value="${r.k.target||''}"></label><label>ทำได้ (ลิตร)<input id="ka" inputmode="numeric" value="${r.k.actual||''}"></label></div><label>ความผิดพลาด (ครั้ง)<input id="ke" inputmode="numeric" value="${r.k.errors}"></label>
+   ${OCRIT.map((c,i)=>`<label>${c}<select data-ko="${i}">${[1,2,3,4,5].map(n=>`<option ${r.k.o[i]===n?'selected':''}>${n}</option>`).join('')}</select></label>`).join('')}<button class="btn" id="ksave">บันทึกผลประเมิน</button></div></div>`};
+O.quota=()=>`<div class="panel"><h2>วันลาต่อปี แยกตามตำแหน่ง</h2><div class="tbl"><table><tr><th>ตำแหน่ง</th>${LEAVE_TYPES.filter(t=>!t.quota).map(t=>`<th class="num">${t.n}</th>`).join('')}</tr>${[...new Set(staff().map(e=>e.pos))].map(p=>{const q=S.quota[p]||{sick:30,personal:3,annual:6};return `<tr><td>${esc(p)}</td>${LEAVE_TYPES.filter(t=>!t.quota).map(t=>`<td class="num"><input data-q="${esc(p)}|${t.k}" inputmode="numeric" value="${q[t.k]}" style="width:64px" aria-label="${esc(p)} ${t.n}"></td>`).join('')}</tr>`}).join('')}</table></div>
+  <p class="note">นัดแพทย์นับรวมในโควตาลาป่วย · กฎหมายแรงงาน: ลาป่วยได้ค่าจ้างไม่เกิน 30 วัน/ปี ลากิจได้ค่าจ้างอย่างน้อย 3 วัน/ปี พักร้อนอย่างน้อย 6 วัน/ปี เมื่อทำงานครบ 1 ปี</p>
+  <div class="f2"><label>ลากิจ แจ้งล่วงหน้า (วัน)<input id="r1" inputmode="numeric" value="${S.rules.personalNotice}"></label><label>พักร้อน แจ้งล่วงหน้า (วัน)<input id="r2" inputmode="numeric" value="${S.rules.annualNotice}"></label><label>ลาป่วยต้องมีใบแพทย์ตั้งแต่ (วัน)<input id="r3" inputmode="numeric" value="${S.rules.sickCertDays}"></label></div><button class="btn" id="qsave">บันทึก</button></div>`;
+O.staff=()=>{const y5=d=>{if(!d)return '';const x=new Date(d+'T00:00');x.setFullYear(x.getFullYear()+5);return ds(x)};
+  return `<div class="panel"><div class="row"><h2 style="flex:1">พนักงาน เวลางาน และสัญญาจ้าง</h2><label class="btn sm ghost" style="flex-direction:row;color:var(--brand)">นำเข้ารายชื่อ (CSV)<input type="file" id="csv" accept=".csv,text/csv" hidden></label></div>
+   <div class="tbl"><table><tr><th>ชื่อ</th><th>ตำแหน่ง</th><th>เข้า</th><th>เลิก</th><th>ยืดหยุ่น</th><th>มี OT</th><th>วันหยุด</th><th>วันเริ่มงาน</th><th>สัญญาจ้าง</th><th>สถานะ</th><th>เก็บสัญญาถึง</th><th>ตั้งรหัสใหม่</th></tr>
+   ${S.emps.filter(e=>e.role!=='owner').map(e=>`<tr><td><input data-st="${e.id}|name" value="${esc(e.name)}" style="width:110px"></td><td><input data-st="${e.id}|pos" value="${esc(e.pos)}" style="width:150px"></td><td><input type="time" data-st="${e.id}|start" value="${e.start||''}" style="width:auto"></td><td><input type="time" data-st="${e.id}|end" value="${e.end||''}" style="width:auto"></td>
+     <td><input type="checkbox" data-st="${e.id}|flex" ${e.flex?'checked':''} aria-label="ยืดหยุ่น"></td><td><input type="checkbox" data-st="${e.id}|ot" ${e.ot?'checked':''} aria-label="มี OT"></td>
+     <td><select data-st="${e.id}|offRule" style="width:auto"><option value="alt" ${e.offRule==='alt'?'selected':''}>สลับเสาร์/อาทิตย์รายเดือน</option><option value="sunAltSat" ${e.offRule==='sunAltSat'?'selected':''}>อาทิตย์ + เสาร์เว้นเสาร์</option><option value="pick1" ${e.offRule==='pick1'?'selected':''}>เลือกวันหยุดเอง สัปดาห์ละ 1 วัน</option><option value="none" ${e.offRule==='none'?'selected':''}>ไม่มี (ไม่สแกน = ไม่มา)</option></select></td>
+     <td><input type="date" data-st="${e.id}|hired" value="${e.hired||''}" style="width:auto"></td><td><input data-st="${e.id}|contract" value="${esc(e.contract||'')}" placeholder="ชื่อไฟล์" style="width:140px"></td>
+     <td>${e.status==='ทำงาน'?`<span class="chip ok">ทำงาน</span> <button class="btn sm ghost" data-rs="${e.id}">ลาออก</button>`:`<span class="chip mut">ลาออก ${thDate(e.resign)}</span>`} <button class="btn sm ghost" data-delemp="${e.id}" style="color:var(--bad);border-color:var(--bad)">ลบ</button></td><td>${e.resign?thDate(y5(e.resign))+' <span class="chip warn">ห้ามลบ</span>':'จ้างอยู่ + 5 ปีหลังออก'}</td><td><input data-pin="${e.id}" type="password" inputmode="numeric" maxlength="6" placeholder="4–6 หลัก" style="width:90px" aria-label="รหัสใหม่ ${esc(e.name)}"></td></tr>`).join('')}</table></div>
+   <div id="delconf"></div><div class="row"><button class="btn" id="stsave">บันทึก</button><button class="btn ghost" id="stadd">เพิ่มพนักงาน</button></div>
+   <p class="note">พนักงานใหม่: กดบันทึกก่อน แล้วจึงตั้งรหัสใหม่ · CSV ใช้หัวคอลัมน์: ชื่อ,ตำแหน่ง,เวลาเข้า,เวลาเลิก · สัญญาจ้างเก็บไว้อย่างน้อย 5 ปีหลังวันลาออก</p></div>`};
+O.tasks=()=>`<div class="panel"><h2>งานประจำวันแยกตามตำแหน่ง</h2><p class="note">หนึ่งบรรทัดต่อหนึ่งงาน · บรรทัดที่ขึ้นต้นด้วย @ เป็นงานที่ระบบติ๊กให้เอง: ${Object.entries(AUTO_TASK).map(([k,n])=>'@'+k+' = '+n).join(' · ')}</p>
+  ${[...new Set(staff().map(e=>e.pos))].map(p=>`<label>${esc(p)}<textarea data-td="${esc(p)}" rows="8" style="min-height:160px">${esc((S.taskDefs[p]||['@in','@out']).join('\n'))}</textarea></label>`).join('')}
+  <h2>งานเฉพาะรายคน</h2><p class="note">ใส่เมื่อคนนั้นต้องทำงานต่างจากตำแหน่ง ถ้าเว้นว่าง ระบบใช้รายการของตำแหน่ง</p>
+  ${staff().map(e=>`<label>${esc(e.name)} <span class="note">(${esc(e.pos)})</span><textarea data-tdp="${e.id}" rows="5" placeholder="เว้นว่าง = ใช้งานของตำแหน่ง ${esc(e.pos)}">${esc((S.taskDefs['@'+e.id]||[]).join('\n'))}</textarea></label>`).join('')}<button class="btn" id="tdsave" style="align-self:flex-start">บันทึก</button></div>`;
+O.set=()=>{const s=S.settings;return `<div class="grid two"><div class="panel"><h2>พื้นที่และกติกาเวลา</h2><div class="f2"><label>ละติจูดโรงงาน<input id="s_lat" value="${s.lat}"></label><label>ลองจิจูดโรงงาน<input id="s_lng" value="${s.lng}"></label><label>รัศมีลงเวลา (เมตร)<input id="s_radius" inputmode="numeric" value="${s.radius}"></label><label>ผ่อนผันมาสาย (นาที)<input id="s_grace" inputmode="numeric" value="${s.grace}"></label><label>เวลาพักกลางวัน (นาที)<input id="s_lunchMin" inputmode="numeric" value="${s.lunchMin}"></label><label>เสาร์แรกที่ชนิษฐาหยุด<input type="date" id="s_altSatAnchor" value="${s.altSatAnchor}"></label></div><p class="note">วิธีง่ายสุด: ใช้ปุ่ม “ใช้ตำแหน่งที่ยืนอยู่ตอนนี้” ด้านขวา หรือกรอกพิกัดจาก Google Maps</p><button class="btn" id="ssave" style="align-self:flex-start">บันทึก</button></div>
+  <div class="panel"><h2>จุดโรงงาน</h2><p>${S.settings.factorySet?'<span class="chip ok">ตั้งแล้ว</span>':'<span class="chip bad">ยังไม่ได้ตั้ง</span>'}</p><p class="note">ไปยืนที่กลางโรงงาน รอให้ค่าความแม่นยำต่ำกว่า ±30 ม. แล้วกดปุ่มนี้</p><div class="geo" id="geo">${geoHtml()}</div><button class="btn" id="setfactory" style="align-self:flex-start">ใช้ตำแหน่งที่ยืนอยู่ตอนนี้เป็นจุดโรงงาน</button>
+   <h2>พื้นที่ออกเก็บ</h2><p class="note">ตัวเลือกพื้นที่ในแผนออกเก็บ หนึ่งบรรทัดต่อหนึ่งพื้นที่ เพิ่มหรือลบได้</p><textarea id="s_areas" rows="9">${esc(areas().join('\n'))}</textarea><button class="btn ghost" id="areasave" style="align-self:flex-start">บันทึกพื้นที่</button>
+   <h2>รหัสเข้าระบบของเจ้าของ</h2><label>รหัสใหม่ 4–6 หลัก<input id="s_pin" type="password" inputmode="numeric" maxlength="6"></label><button class="btn ghost" id="pinsave" style="align-self:flex-start">เปลี่ยนรหัส</button></div></div>`};
+O.log=()=>`<div class="panel"><h2>การแจ้งเตือนถึงเจ้าของ</h2>${S.log.length?`<div class="list">${S.log.slice(0,80).map(l=>`<div class="item"><div class="grow">${esc(l.msg)}<div class="note">${esc(l.at)}</div></div></div>`).join('')}</div>`:'<p class="note">ยังไม่มี</p>'}<p class="note">แจ้งเตือนในแอปเท่านั้น ยังไม่ส่งเข้า LINE</p></div>`;
+V.owner=()=>{if(!owner)return '<div class="panel"><h1>เฉพาะเจ้าของ</h1><p class="sub">เลือก “เจ้าของกิจการ” มุมขวาบนและใส่รหัส</p></div>';
+  const pend=S.leaves.filter(l=>l.status==='รออนุมัติ').length+S.ots.filter(o=>o.status==='pending').length+S.fixes.filter(f=>f.status==='pending').length+S.repairs.filter(r=>r.status==='pending').length;
+  const tabs=[['approve','อนุมัติ',pend],['time','เวลาทำงาน'],['fixday','แก้เวลาลงงาน'],['roster','จัดวันหยุด'],['kpi','ประเมินผล'],['quota','วันลา'],['staff','พนักงาน'],['tasks','งานประจำวัน'],['set','ตั้งค่า'],['log','แจ้งเตือน']];
+  return `<div class="stack"><div><h1>ผู้บริหาร</h1><p class="sub">เห็นข้อมูลของทุกคน · พนักงานเห็นเฉพาะของตัวเอง</p></div><div class="subnav">${tabs.map(([k,n,c])=>`<button data-os="${k}" class="${osub===k?'on':''}">${n}${c?`<span class="cnt">${c}</span>`:''}</button>`).join('')}</div>${O[osub]()}</div>`};
+V.owner.bind=()=>{if(!owner)return;$$('[data-os]').forEach(b=>b.onclick=()=>{osub=b.dataset.os;render()});const ym=$('#oym');if(ym)ym.onchange=()=>{oYm=ym.value;render()};
+  $$('[data-al],[data-rl]').forEach(b=>b.onclick=()=>{const l=S.leaves.find(x=>x.id===(b.dataset.al||b.dataset.rl));l.status=b.dataset.al?'อนุมัติ':'ไม่อนุมัติ';save();toast(l.status+'แล้ว');render()});
+  $$('[data-ao],[data-ro]').forEach(b=>b.onclick=()=>{const o=S.ots.find(x=>x.id===(b.dataset.ao||b.dataset.ro));o.status=b.dataset.ao?'approved':'rejected';save();toast(b.dataset.ao?'อนุมัติ OT แล้ว':'ไม่อนุมัติ OT');render()});
+  $$('[data-af],[data-rf]').forEach(b=>b.onclick=()=>{const f=S.fixes.find(x=>x.id===(b.dataset.af||b.dataset.rf));f.status=b.dataset.af?'approved':'rejected';if(b.dataset.af){const k=f.emp+'|'+f.date;S.punches[k]=S.punches[k]||{};S.punches[k][f.punch]={time:f.time,fix:true}}save();render()});
+  $$('[data-apr]').forEach(b=>b.onclick=()=>{approveRepair(b.dataset.apr);render()});$$('[data-rej]').forEach(b=>b.onclick=()=>{const r=S.repairs.find(x=>x.id===b.dataset.rej);r.status='open';r.rejectNote='ให้ตรวจสอบและบันทึกใหม่';save();render()});
+  $$('[data-oe]').forEach(b=>b.onclick=()=>{oEmp=b.dataset.oe;render()});
+  const fxd=$('#fxday');if(fxd)fxd.onchange=()=>{fxDate=fxd.value;render()};
+  const fxa=$('#fxall');if(fxa)fxa.onclick=()=>{staff().forEach(e=>{if(e.flex)return;const g=k=>$(`[data-fx="${e.id}|${k}"]`),v=k=>g(k).value;
+    if(!v('in')||v('in')>e.start)g('in').value=e.start;if(!v('lunch'))g('lunch').value='12:00';const L=v('lunch');
+    if(!v('pm')||mins(v('pm'))-mins(L)>S.settings.lunchMin)g('pm').value=hm(mins(L)+S.settings.lunchMin);if(!v('out')||v('out')<e.end)g('out').value=e.end});toast('เติมเวลาแล้ว ตรวจดูแล้วกดบันทึก')};
+  const fxs=$('#fxsave');if(fxs)fxs.onclick=()=>{const d=fxDate||todayStr();staff().forEach(e=>{const key=e.id+'|'+d,old=S.punches[key]||{},nw={};
+    PUNCH.forEach(x=>{const v=$(`[data-fx="${e.id}|${x.k}"]`).value;if(!v)return;nw[x.k]=old[x.k]&&old[x.k].time===v?old[x.k]:Object.assign({},old[x.k]||{},{time:v,fix:true})});
+    if(Object.keys(nw).length)S.punches[key]=nw;else delete S.punches[key]});notify('เจ้าของแก้เวลาลงงานวันที่ '+thDate(d));save();toast('บันทึกเวลาแล้ว');render()};
+  $$('[data-ros]').forEach(s=>s.onchange=()=>{S.roster[s.dataset.ros+'|'+(oYm||todayStr().slice(0,7))]=s.value;save();toast('บันทึกแล้ว')});
+  $$('[data-sat]').forEach(c=>c.onchange=()=>{S.dayOv[c.dataset.sat]=c.checked?'off':'work';save();toast('บันทึกแล้ว')});
+  $$('[data-ke]').forEach(b=>b.onclick=()=>{kEmp=b.dataset.ke;render()});
+  const ks=$('#ksave');if(ks)ks.onclick=()=>{S.kpi[kEmp+'|'+todayStr().slice(0,7)]={target:+$('#kt').value||0,actual:+$('#ka').value||0,errors:+$('#ke').value||0,o:$$('[data-ko]').map(s=>+s.value)};save();toast('บันทึกแล้ว');render()};
+  const qs=$('#qsave');if(qs)qs.onclick=()=>{$$('[data-q]').forEach(i=>{const[p,t]=i.dataset.q.split('|');S.quota[p]=S.quota[p]||{sick:30,personal:3,annual:6};S.quota[p][t]=+i.value||0});S.rules={personalNotice:+$('#r1').value||0,annualNotice:+$('#r2').value||0,sickCertDays:+$('#r3').value||3};save();toast('บันทึกแล้ว')};
+  const ss=$('#stsave');if(ss)ss.onclick=()=>{$$('[data-pin]').forEach(i=>{const p=i.value.trim(),id=i.dataset.pin;if(!p)return;if(!/^\d{4,6}$/.test(p))return toast('รหัสต้องเป็นตัวเลข 4–6 หลัก');setTimeout(()=>api('setPin',{emp:id,pin:p}).then(()=>toast('ตั้งรหัสให้ '+emp(id).name+' แล้ว')).catch(er=>toast(er.message)),1500)});$$('[data-st]').forEach(i=>{const[id,f]=i.dataset.st.split('|');const e=emp(id);e[f]=i.type==='checkbox'?i.checked:i.value;if(f==='offRule'&&i.value==='alt'&&!e.offBase)e.offBase='sun'});S.emps.forEach(e=>{if(e.pos&&!S.taskDefs[e.pos]&&e.role!=='owner')S.taskDefs[e.pos]=defaultTasks(e.pos);if(e.pos&&!S.quota[e.pos]&&e.role!=='owner')S.quota[e.pos]={sick:30,personal:3,annual:6}});save();toast('บันทึกแล้ว');render()};
+  const sa=$('#stadd');if(sa)sa.onclick=()=>{S.emps.push({id:'e'+Date.now(),name:'พนักงานใหม่',pos:'พนักงานขับรถ',start:'07:30',end:'18:00',flex:false,ot:true,offRule:'alt',offBase:'sun',hired:todayStr(),status:'ทำงาน',contract:'',resign:''});save();render()};
+  $$('[data-delemp]').forEach(b=>b.onclick=()=>{const e=emp(b.dataset.delemp);$('#delconf').innerHTML=`<div class="blk"><b>ลบ ${esc(e.name)} ถาวร?</b><div>ระบบจะลบชื่อ รหัสเข้าระบบ เวลาลงงาน การลา OT การเดินทาง การเติมน้ำมัน และรูปถ่ายของคนนี้ทั้งหมด กู้คืนไม่ได้</div><div>หมายเหตุ: กฎหมายแรงงานกำหนดให้เก็บทะเบียนลูกจ้างและเอกสารค่าจ้างไว้อย่างน้อย 2 ปีหลังเลิกจ้าง ถ้าเป็นพนักงานที่ลาออก แนะนำให้กด “ลาออก” แทน</div><div class="row"><button class="btn bad sm" id="delok">ยืนยันลบถาวร</button><button class="btn ghost sm" id="delno">ยกเลิก</button></div></div>`;$('#delconf').scrollIntoView({block:'center'});
+    $('#delno').onclick=()=>{$('#delconf').innerHTML=''};
+    $('#delok').onclick=()=>{const id=e.id;S.emps=S.emps.filter(x=>x.id!==id);['leaves','ots','fixes','trips','fuels'].forEach(k=>S[k]=S[k].filter(r=>r.emp!==id));
+      ['punches','taskDone','noFuel','kpi','roster','dayOv'].forEach(k=>Object.keys(S[k]).forEach(key=>{if(key.split('|')[0]===id)delete S[k][key]}));
+      notify('เจ้าของลบข้อมูลพนักงาน '+e.name);save();toast('ลบ '+e.name+' แล้ว');render()}});
+  $$('[data-rs]').forEach(b=>b.onclick=()=>{const e=emp(b.dataset.rs);e.status='ลาออก';e.resign=todayStr();save();render()});
+  const c=$('#csv');if(c)c.onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{let n=0;fr.result.split(/\r?\n/).slice(1).filter(Boolean).forEach(r=>{const[name,pos,st,en]=r.split(',').map(x=>x.trim());if(!name)return;S.emps.push({id:'e'+Date.now()+n,name,pos:pos||'พนักงาน',start:st||'07:30',end:en||'18:00',flex:false,ot:true,offRule:'alt',offBase:'sun',hired:'',status:'ทำงาน',contract:'',resign:''});n++});save();toast('นำเข้า '+n+' คน');render()};fr.readAsText(f)};
+  const td=$('#tdsave');if(td)td.onclick=()=>{$$('[data-td]').forEach(t=>{S.taskDefs[t.dataset.td]=t.value.split('\n').map(x=>x.trim()).filter(Boolean)});$$('[data-tdp]').forEach(t=>{const L=t.value.split('\n').map(x=>x.trim()).filter(Boolean);if(L.length)S.taskDefs['@'+t.dataset.tdp]=L;else delete S.taskDefs['@'+t.dataset.tdp]});save();toast('บันทึกแล้ว')};
+  const as=$('#areasave');if(as)as.onclick=()=>{const L=$('#s_areas').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!L.length)return toast('ใส่อย่างน้อย 1 พื้นที่');S.areas=L;save();toast('บันทึกพื้นที่แล้ว')};
+  const st=$('#ssave');if(st)st.onclick=()=>{['lat','lng','radius','grace','lunchMin'].forEach(k=>S.settings[k]=+$('#s_'+k).value);if(S.settings.lat&&S.settings.lng)S.settings.factorySet=true;S.settings.altSatAnchor=$('#s_altSatAnchor').value||S.settings.altSatAnchor;save();toast('บันทึกแล้ว')};
+  const ps=$('#pinsave');if(ps)ps.onclick=()=>{const p=$('#s_pin').value.trim();if(!/^\d{4,6}$/.test(p))return toast('รหัสต้องเป็นตัวเลข 4–6 หลัก');api('setPin',{emp:me,pin:p}).then(()=>{toast('เปลี่ยนรหัสแล้ว');$('#s_pin').value=''}).catch(er=>toast(er.message))};
+  const sf=$('#setfactory');if(sf)sf.onclick=()=>{if(!gps||Date.now()-gps.t>60000)return toast('ยังหาตำแหน่ง GPS ไม่ได้');if(gps.acc>60)return toast('GPS ยังไม่แม่นพอ (±'+Math.round(gps.acc)+' ม.) รอสักครู่');S.settings.lat=+gps.lat.toFixed(6);S.settings.lng=+gps.lng.toFixed(6);S.settings.factorySet=true;save();toast('ตั้งจุดโรงงานแล้ว');render()};
+};
+
+// ================= server sync =================
+const API=window.HL_API||'';
+const TOKEN_KEY='hl_token';
+let token=null;try{token=localStorage.getItem(TOKEN_KEY)}catch(e){}
+const MAP_COLLS=['punches','taskDone','noFuel','kpi','roster','dayOv'];
+const ARR_COLLS=['leaves','ots','fixes','trips','customers','plans','vchecks','repairs','fuels','events','log'];
+const CFG_KEYS=['settings','emps','vehicles','intervals','quota','rules','taskDefs','areas'];
+const SHARED_COLLS=['customers','plans','vchecks','repairs','events'];
+let lastSent={},sending=false,pendingFlush=false,retryT=null,syncState='ok';
+async function api(action,body={}){
+  let r;try{r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action,token},body))})}catch(e){throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ต')}
+  const j=await r.json();if(j.auth){logout(true);throw new Error(j.error)}if(!j.ok)throw new Error(j.error||'เกิดข้อผิดพลาด');return j}
+function buildState(j){const c=j.config||{};S={};CFG_KEYS.forEach(k=>S[k]=c[k]);S.settings=S.settings||{};
+  ARR_COLLS.forEach(k=>S[k]=(j.data&&j.data[k])||[]);MAP_COLLS.forEach(k=>{S[k]={};((j.data&&j.data[k])||[]).forEach(r=>S[k][r.id]=r.v)});
+  S.log.sort((a,b)=>(b.ts||0)-(a.ts||0));snapshot()}
+function currentItems(){const out=[];ARR_COLLS.forEach(k=>S[k].forEach(r=>{if(!r.id)r.id=k.slice(0,2)+Date.now().toString(36)+Math.random().toString(36).slice(2,6);out.push({coll:k,id:String(r.id),rec:r})}));
+  MAP_COLLS.forEach(k=>Object.keys(S[k]).forEach(id=>out.push({coll:k,id,rec:{id,v:S[k][id]}})));return out}
+function snapshot(){lastSent={};currentItems().forEach(it=>lastSent[it.coll+'|'+it.id]=JSON.stringify(it.rec));CFG_KEYS.forEach(k=>lastSent['cfg|'+k]=JSON.stringify(S[k]))}
+function save(){clearTimeout(save.t);save.t=setTimeout(flush,300)}
+function makeThumb(u,W){return new Promise(res=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,W/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.6))};im.onerror=()=>res('');im.src=u})}
+async function uploadPhotos(obj,shared){if(!obj||typeof obj!=='object')return;for(const k of Object.keys(obj)){const v=obj[k];
+  if(typeof v==='string'&&v.startsWith('data:image/')&&v.length>200){const thumb=await makeThumb(v,240);const j=await api('photo',{thumb,full:v,shared});phCache[j.id]={thumb};obj[k]='ph:'+j.id}
+  else if(v&&typeof v==='object')await uploadPhotos(v,shared)}}
+async function flush(){if(!S)return;if(sending){pendingFlush=true;return}sending=true;setSync('saving');let altered=false;
+  try{do{pendingFlush=false;
+      const cur=currentItems(),seen=new Set(),items=[];
+      for(const it of cur){const k=it.coll+'|'+it.id;seen.add(k);if(lastSent[k]!==JSON.stringify(it.rec))items.push(Object.assign(it,{k}))}
+      const dels=owner?Object.keys(lastSent).filter(k=>!k.startsWith('cfg|')&&!seen.has(k)).map(k=>{const i=k.indexOf('|');return{coll:k.slice(0,i),id:k.slice(i+1),del:true,k}}):[];
+      const cfgs=CFG_KEYS.filter(k=>(owner||k==='vehicles')&&lastSent['cfg|'+k]!==JSON.stringify(S[k])).map(k=>({config:k,val:S[k],k:'cfg|'+k}));
+      if(!items.length&&!dels.length&&!cfgs.length)break;
+      for(const it of items)await uploadPhotos(it.rec,SHARED_COLLS.includes(it.coll));
+      const all=[...items,...dels,...cfgs];
+      const j=await api('put',{items:all.map(it=>it.config?{config:it.config,val:it.val}:it.del?{coll:it.coll,id:it.id,del:true}:{coll:it.coll,id:it.id,rec:it.rec})});
+      j.res.forEach((r,i)=>{const it=all[i];if(it.del)delete lastSent[it.k];else lastSent[it.k]=JSON.stringify(it.config?it.val:it.rec);if(!r.ok)toast('บันทึกไม่สำเร็จ: '+r.error)});
+      if(j.altered)altered=true}while(pendingFlush);
+    setSync('ok');if(altered)await resync()}
+  catch(e){setSync('error');clearTimeout(retryT);retryT=setTimeout(flush,15000)}
+  finally{sending=false}}
+async function resync(){try{const j=await api('sync');buildState(j);render()}catch(e){setSync('error')}}
+function setSync(s){syncState=s;const d=$('#syncdot');if(d){d.textContent=s==='saving'?'กำลังบันทึก…':s==='error'?'ยังส่งข้อมูลไม่ได้ จะลองใหม่':'บันทึกแล้ว';d.className='syncdot '+s}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S){keepAwake();if(!sending&&!pendingFlush)flush().then(resync)}});
+window.addEventListener('online',()=>{if(S)flush()});
+
+// ================= photos stored on the server =================
+const phCache={};
+async function loadPhotos(){const imgs=$$('img').filter(i=>(i.getAttribute('src')||'').startsWith('ph:'));if(!imgs.length)return;
+  const need=[...new Set(imgs.map(i=>i.getAttribute('src').slice(3)))].filter(id=>!phCache[id]);
+  if(need.length){try{const j=await api('photos',{ids:need});Object.assign(phCache,j.photos)}catch(e){}}
+  imgs.forEach(i=>{const id=(i.getAttribute('src')||'').slice(3);const p=phCache[id];if(p&&p.thumb){i.src=p.thumb;if(owner&&p.driveId){i.style.cursor='zoom-in';i.title='เปิดรูปเต็มใน Google Drive';i.onclick=()=>window.open('https://drive.google.com/file/d/'+p.driveId+'/view','_blank')}}else{i.removeAttribute('src');i.alt='ไม่มีรูป'}})}
+
+// ================= GPS, trip tracking, screen awake =================
+let gps=null,gpsErr='',gpsWatch=null,prevFix=null,lastTrack=0,wl=null;
+function startGPS(){if(!navigator.geolocation){gpsErr='อุปกรณ์นี้ไม่มี GPS';return}if(gpsWatch!=null)return;
+  gpsWatch=navigator.geolocation.watchPosition(p=>{const c=p.coords;gps={lat:c.latitude,lng:c.longitude,acc:c.accuracy,spd:c.speed,t:Date.now()};gpsErr='';onGPS()},
+    e=>{gpsErr=e.code===1?'ยังไม่ได้อนุญาตให้ใช้ตำแหน่ง: เปิดสิทธิ์ตำแหน่งให้เว็บนี้ในการตั้งค่าเบราว์เซอร์':'หาตำแหน่งไม่ได้ ลองออกไปที่โล่งหรือเปิด GPS';onGPS()},{enableHighAccuracy:true,maximumAge:5000,timeout:30000})}
+const factoryDist=()=>gps?hav(gps,S.settings):null;
+function geoHtml(){if(!gps)return `<span class="dot" style="background:var(--warn)"></span><div style="flex:1">${esc(gpsErr||'กำลังหาตำแหน่ง GPS…')}</div>`;
+  if(!S.settings.factorySet)return `<span class="dot" style="background:var(--warn)"></span><div style="flex:1">GPS พร้อม (แม่นยำ ±${Math.round(gps.acc)} ม.) · ยังไม่ได้ตั้งพิกัดโรงงาน</div>`;
+  const d=Math.round(factoryDist()),ok=inAreaNow();return `<span class="dot" style="background:var(--${ok?'ok':'bad'})"></span><div style="flex:1;min-width:150px">ห่างโรงงาน <b>${fmt(d)} ม.</b> (แม่นยำ ±${Math.round(gps.acc)} ม.) · ${ok?'อยู่ในพื้นที่ลงเวลา':'นอกพื้นที่ '+S.settings.radius+' ม.'}</div>`}
+function geoBox(){return `<div class="geo" id="geo">${geoHtml()}</div>`}
+function inAreaNow(){if(!S.settings.factorySet)return true;return !!gps&&Date.now()-gps.t<120000&&factoryDist()<=S.settings.radius+Math.min(gps.acc,50)}
+function onGPS(){const g=$('#geo');if(g&&S)g.innerHTML=geoHtml();if(!S||owner||!gps)return;const open=S.trips.find(t=>t.emp===me&&!t.end);if(!open)return;
+  let v=gps.spd!=null?gps.spd*3.6:null;if(v==null&&prevFix){const dt=(gps.t-prevFix.t)/1000;if(dt>=3)v=hav(prevFix,gps)/dt*3.6}prevFix=gps;
+  if(v!=null&&gps.acc<60&&v<200){open.vmax=Math.max(open.vmax||0,v);const t0=open.t0||(open.t0=Date.now()),k=Math.floor((Date.now()-t0)/300000);open.bk=open.bk||{};open.bk[k]=Math.max(open.bk[k]||0,Math.round(v))}
+  if(gps.t-lastTrack>=60000){lastTrack=gps.t;(open.track=open.track||[]).push([gps.t,+gps.lat.toFixed(5),+gps.lng.toFixed(5)]);if(open.track.length%3===0)save()}}
+function tripStats(t){const tr=t.track||[];let mv=0,dist=0;
+  for(let i=1;i<tr.length;i++){const dt=(tr[i][0]-tr[i-1][0])/60000;if(dt<=0||dt>5)continue;const dk=hav({lat:tr[i-1][1],lng:tr[i-1][2]},{lat:tr[i][1],lng:tr[i][2]})/1000;dist+=dk;if(dk/(dt/60)>5)mv+=dt}
+  if(tr.length>1&&!(t.m1&&t.m0))t.km=dist;const d=tripDist(t),el=Math.max(1,mins(t.end)-mins(t.start));
+  t.driveMin=Math.round(mv>5?mv:Math.max(10,el-t.stops.length*20));t.avgSpd=d?Math.round(d/(t.driveMin/60)):0;t.maxSpd=Math.round(t.vmax||0);
+  const bk=t.bk||{},ks=Object.keys(bk).map(Number),n=ks.length?Math.max(...ks)+1:0;t.speeds=n>=2?Array.from({length:n},(_,i)=>bk[i]||0):[]}
+async function keepAwake(){const open=S&&!owner&&S.trips.find(t=>t.emp===me&&!t.end);try{if(open&&!wl&&navigator.wakeLock&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if(!open&&wl){await wl.release();wl=null}}catch(e){}}
+
+// ================= login & shell =================
+function logout(expired){try{localStorage.removeItem(TOKEN_KEY)}catch(e){}token=null;S=null;me=null;owner=false;if(expired)toast('กรุณาเข้าสู่ระบบใหม่');showLogin()}
+async function showLogin(){$('#who').innerHTML='';$('#nav').hidden=true;$('#alertbar').innerHTML='';$('#flowStatic').hidden=true;const view=$('#view');view.hidden=false;
+  view.innerHTML='<div class="panel pin"><h1>เข้าสู่ระบบ</h1><p class="note">กำลังโหลดรายชื่อ…</p></div>';
+  let people=[];try{people=(await api('people')).people}catch(e){view.innerHTML=`<div class="panel pin"><h1>เชื่อมต่อไม่ได้</h1><p class="sub">${esc(e.message)}</p><button class="btn" onclick="location.reload()">ลองใหม่</button></div>`;return}
+  view.innerHTML=`<div class="panel pin"><h1>เข้าสู่ระบบ</h1><p class="sub">เลือกชื่อของคุณ แล้วใส่รหัส 4–6 หลัก</p><label>ชื่อ<select id="lgemp">${people.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label><label>รหัส<input id="pinin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label><button class="btn" id="pinok">เข้าสู่ระบบ</button><p class="note">ลืมรหัส ให้แจ้งเจ้าของตั้งรหัสใหม่</p></div>`;
+  const go=async()=>{const b=$('#pinok');b.disabled=true;try{const j=await api('login',{emp:$('#lgemp').value,pin:$('#pinin').value.trim()});token=j.token;try{localStorage.setItem(TOKEN_KEY,token)}catch(e){}boot()}catch(e){toast(e.message);b.disabled=false}};
+  $('#pinok').onclick=go;$('#pinin').onkeydown=e=>{if(e.key==='Enter')go()}}
+function fillWho(){const e=emp(me);$('#who').innerHTML=`<span class="me">${esc(owner?'เจ้าของกิจการ':e.name)}</span><button class="syncdot ${syncState}" id="syncdot" title="แตะเพื่อดึงข้อมูลล่าสุด">${syncState==='saving'?'กำลังบันทึก…':syncState==='error'?'ยังส่งข้อมูลไม่ได้':'บันทึกแล้ว'}</button><button class="btn sm ghost" id="logout" style="color:var(--brand-fg);border-color:var(--brand-fg)">ออก</button>`;
+  $('#logout').onclick=()=>logout();$('#syncdot').onclick=()=>{flush().then(resync)}}
+function render(){if(!S)return;stopCam();const v=(location.hash||'#checkin').slice(1);const key=V[v]||v==='flow'?v:'checkin';
+  $('#nav').hidden=false;$('#navOwner').hidden=!owner;$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+key));fillWho();$('#alertbar').innerHTML=alertBar();
+  $$('[data-go-approve]').forEach(a=>a.onclick=()=>{osub='approve'});$$('[data-go-set]').forEach(a=>a.onclick=()=>{osub='set'});
+  const view=$('#view'),fl=$('#flowStatic');fl.hidden=key!=='flow';view.hidden=key==='flow';if(key==='flow'&&window.mermaid&&!fl.dataset.done){fl.dataset.done=1;try{mermaid.initialize({startOnLoad:false,theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'default'});mermaid.run({querySelector:'#flowStatic .mermaid'})}catch(e){}}if(key!=='flow'){view.innerHTML=V[key]();V[key].bind&&V[key].bind()}drawMaps();loadPhotos();keepAwake()}
+window.addEventListener('hashchange',render);
+setInterval(()=>{const c=$('#clk');if(c)c.textContent=nowHM()},10000);
+async function boot(){if(!API){$('#view').innerHTML='<div class="panel pin"><h1>ยังไม่ได้ตั้งค่า</h1><p class="sub">ใส่ที่อยู่ระบบหลังบ้าน (Web app URL) ในไฟล์ config.js</p></div>';return}
+  if(!token)return showLogin();
+  $('#view').innerHTML='<div class="panel pin"><p class="note">กำลังโหลดข้อมูล…</p></div>';
+  try{const j=await api('sync');me=j.me;owner=j.role==='owner';buildState(j);fstate=newF();startGPS();render()}
+  catch(e){if(token)$('#view').innerHTML=`<div class="panel pin"><h1>โหลดข้อมูลไม่ได้</h1><p class="sub">${esc(e.message)}</p><button class="btn" onclick="location.reload()">ลองใหม่</button></div>`}}
+boot();
+
+</script>
+
+</body>
+</html>
