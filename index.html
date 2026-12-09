@@ -189,6 +189,9 @@ pre.mermaid{background:var(--surface);border:1px solid var(--line);border-radius
 .ev{display:block;font-style:normal;font-size:11px;line-height:1.4;padding:0 4px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .more{font-style:normal;font-size:11px;color:var(--muted)}
 .e-meeting{background:var(--brand);color:var(--brand-fg)} .e-training{background:var(--oil);color:#1C2419} .e-holiday{background:var(--bad-soft);color:var(--bad)} .e-leave{background:var(--ok-soft);color:var(--ok)} .e-pending{background:var(--warn-soft);color:var(--warn)} .e-kpi{background:var(--sunk);color:var(--fg)} .e-maint{background:var(--warn);color:var(--surface)} .e-process{background:var(--fg);color:var(--bg)} .e-off{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}.ym b{display:block;margin-bottom:4px}.yg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-size:12px;text-align:center}.yg u{text-decoration:none;color:var(--muted);font-size:11px}.yg i{font-style:normal;padding:3px 0;border-radius:5px}.yg i.ys{color:var(--bad)}.yg i.yh{background:var(--bad);color:#fff}.yg i.yo{background:var(--sunk);outline:1px dashed var(--muted)}.yg i.yt{box-shadow:inset 0 0 0 2px var(--brand)}.sw.yo{background:var(--sunk);outline:1px dashed var(--muted)}
+.rg th,.rg td{padding:3px 2px;text-align:center}.rg td:first-child,.rg th:first-child{text-align:left;padding-left:8px;position:sticky;left:0;background:var(--surface);z-index:1}.rc{font:inherit;font-size:12px;width:26px;height:28px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);cursor:pointer;padding:0}.rc.off{background:var(--bad-soft);color:var(--bad);font-weight:700}.rc.hol{background:var(--bad);color:#fff;cursor:default}.rc.ov{box-shadow:inset 0 0 0 2px var(--brand)}.rg .we{color:var(--bad)}
+@media print{header,#nav,#alertbar,.noprint{display:none!important}.panel{border:0;box-shadow:none}.year{grid-template-columns:repeat(4,1fr)}body{background:#fff}}
 .sw{display:inline-block;width:10px;height:10px;border-radius:3px;flex:none}
 .sw.e-holiday{background:var(--bad)} .sw.e-leave{background:var(--ok)} .sw.e-pending{background:var(--warn)} .sw.e-kpi{background:var(--muted)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted)}
@@ -351,7 +354,7 @@ function provMatch(q){q=normTh(q);if(!q)return{q};if(PROVINCES.includes(q))retur
   const lim=Math.max(2,Math.ceil([...q].length*0.45));const sug=sc.filter(x=>x.d<=lim).slice(0,3).map(x=>x.p);
   return{q,sug,fixed:sug.length&&sc[0].d<=1.5&&(sc.length<2||sc[1].d-sc[0].d>=1)?sug[0]:null}}
 const PUNCH=[{k:'in',n:'เข้างาน'},{k:'lunch',n:'พักกลางวัน'},{k:'pm',n:'เริ่มงานบ่าย'},{k:'out',n:'เลิกงาน'}];
-const LEAVE_TYPES=[{k:'sick',n:'ลาป่วย',law:30},{k:'personal',n:'ลากิจ',law:3},{k:'annual',n:'ลาพักร้อน',law:6},{k:'doctor',n:'นัดแพทย์',quota:'sick',doc:true}];
+const LEAVE_TYPES=[{k:'sick',n:'ลาป่วย',law:30},{k:'personal',n:'ลากิจ',law:3},{k:'annual',n:'ลาพักร้อน',law:6},{k:'doctor',n:'นัดแพทย์',quota:'sick',doc:true},{k:'unpaid',n:'ลาไม่รับค่าจ้าง',quota:'unpaid',unpaid:true}];
 const ltName=k=>(LEAVE_TYPES.find(t=>t.k===k)||{n:k}).n, qKey=k=>(LEAVE_TYPES.find(t=>t.k===k)||{}).quota||k;
 const EQUIP=[{k:'peep',n:'ปี๊บ'},{k:'funnel',n:'กรวย'},{k:'ladle',n:'กระบวย'},{k:'scale',n:'ตาชั่ง'},{k:'lid',n:'ฝาปี๊บ'},{k:'pump',n:'ปั๊ม',sizes:['เล็ก','ใหญ่']},{k:'hose',n:'สายยาง',sizes:['1 นิ้ว','1.5 นิ้ว','2 นิ้ว']},{k:'clamp',n:'ตัวงับ'},{k:'plug',n:'ตัวอุด'},{k:'bout',n:'เบาท์',sizes:['เล็ก','ใหญ่']},{k:'ext',n:'ปลั๊กพ่วง'}];
 const CHECK=[
@@ -418,25 +421,32 @@ function lastOdo(plate){const v=vByPlate(plate)||{};let o=v.odo||0;S.fuels.forEa
 const shiftText=e=>e.flex?'เวลาเข้างานยืดหยุ่น':`${e.start}–${e.end} น.`;
 function offDayFor(e,ym){const o=S.roster[e.id+'|'+ym];if(o)return o;const[y,m]=ym.split('-').map(Number);const base=e.offBase||'sun';return (y*12+m)%2===0?base:(base==='sun'?'sat':'sun')}
 function satAltOff(date){const w=Math.round((new Date(date+'T00:00')-new Date(S.settings.altSatAnchor+'T00:00'))/(7*864e5));return ((w%2)+2)%2===0}
-function isOff(e,date){if(e.role==='owner'||e.offRule==='none')return false;
-  if(S.events.some(x=>x.type==='holiday'&&x.date===date))return true;
-  const ov=S.dayOv[e.id+'|'+date];if(ov)return ov==='off';
-  const dow=new Date(date+'T00:00').getDay();
+const holOn=d=>S.events.find(x=>x.type==='holiday'&&x.date===d);
+// วันหยุดประจำสัปดาห์ตามกติกา (ยังไม่รวมวันหยุดบริษัทและที่เจ้าของกำหนดรายวัน)
+function weeklyOff(e,date){const dow=new Date(date+'T00:00').getDay();
   if(e.offRule==='sunAltSat')return dow===0||(dow===6&&satAltOff(date));
-  if(e.offRule==='pick1'){if(date>=todayStr()||(S.punches[e.id+'|'+date]||{}).in)return false;for(let d=addDays(date,-dow);d<date;d=addDays(d,1)){if(!(S.punches[e.id+'|'+d]||{}).in&&!S.leaves.some(l=>l.emp===e.id&&l.status==='อนุมัติ'&&l.from<=d&&l.to>=d)&&!S.events.some(x=>x.type==='holiday'&&x.date===d))return false}return true}
-  const off=offDayFor(e,date.slice(0,7));return (off==='sun'&&dow===0)||(off==='sat'&&dow===6)}
+  if(e.offRule==='alt'){const off=offDayFor(e,date.slice(0,7));return (off==='sun'&&dow===0)||(off==='sat'&&dow===6)}return false}
+// วันหยุดชดเชย: วันหยุดประเพณีที่ติ๊ก "ชดเชย" ตรงกับวันหยุดประจำสัปดาห์ → หยุดวันทำงานถัดไป
+function subOff(e,date){if(e.offRule!=='alt'&&e.offRule!=='sunAltSat')return false;
+  const hs=[...new Set(S.events.filter(x=>x.type==='holiday'&&x.sub&&x.date<date&&x.date>=addDays(date,-40)).map(x=>x.date))].sort(),used=new Set();
+  for(const h of hs){if(!weeklyOff(e,h))continue;let d=addDays(h,1);while(weeklyOff(e,d)||holOn(d)||used.has(d))d=addDays(d,1);used.add(d);if(d===date)return true}return false}
+function offNoOv(e,date){if(e.offRule==='none')return false;if(subOff(e,date))return true;
+  if(e.offRule==='pick1'){const dow=new Date(date+'T00:00').getDay(),ws=addDays(date,-dow);for(let d=ws;d<=addDays(ws,6);d=addDays(d,1))if(S.dayOv[e.id+'|'+d]==='off')return false;
+    if(date>=todayStr()||(S.punches[e.id+'|'+date]||{}).in)return false;for(let d=ws;d<date;d=addDays(d,1)){if(!(S.punches[e.id+'|'+d]||{}).in&&!S.leaves.some(l=>l.emp===e.id&&l.status==='อนุมัติ'&&l.from<=d&&l.to>=d)&&!holOn(d))return false}return true}
+  return weeklyOff(e,date)}
+function isOff(e,date){if(e.role==='owner')return false;if(holOn(date))return true;
+  const ov=S.dayOv[e.id+'|'+date];if(ov)return ov==='off';return offNoOv(e,date)}
 const offRuleText=e=>e.offRule==='pick1'?'หยุดสัปดาห์ละ 1 วัน เลือกวันเอง (วันแรกที่ไม่สแกนในสัปดาห์นับเป็นวันหยุด)':e.offRule==='none'?'ไม่มีวันหยุดประจำ (วันไหนไม่สแกน = ไม่มา)':e.offRule==='sunAltSat'?'หยุดทุกวันอาทิตย์ และวันเสาร์เว้นเสาร์':`หยุดสัปดาห์ละ 1 วัน สลับเสาร์/อาทิตย์รายเดือน (เดือนนี้หยุดวัน${offDayFor(e,todayStr().slice(0,7))==='sun'?'อาทิตย์':'เสาร์'})`;
 function dayCalc(e,date){const p=S.punches[e.id+'|'+date]||{},t=todayStr();
   const lv=S.leaves.find(l=>l.emp===e.id&&l.status==='อนุมัติ'&&l.from<=date&&l.to>=date);
   const off=isOff(e,date);const r={date,p,off,leave:lv,late:0,extra:0,ot:0,worked:0,status:''};
-  if(p.in&&p.out)r.worked=mins(p.out.time)-mins(p.in.time)-(p.lunch&&p.pm?Math.max(0,mins(p.pm.time)-mins(p.lunch.time)):0)
-    ;  ;if((e.hired&&date<e.hired)||(e.resign&&date>e.resign)){r.status='na';return r}
-  if(e.flex){r.status=p.in?'present':date<t?'notcome':date===t?'pending':'future';return r}
+  if(p.in&&p.out)r.worked=mins(p.out.time)-mins(p.in.time)-(p.lunch&&p.pm?Math.max(0,mins(p.pm.time)-mins(p.lunch.time)):0);
+  if(e.flex){r.status=p.in?'present':lv?'leave':off?'off':date<t?'notcome':date===t?'pending':'future';return r}
   if(!p.in){r.status=lv?'leave':off?'off':date<t?'absent':date===t?'pending':'future';return r}
   r.status='present';
   if(!off){r.late=Math.max(0,mins(p.in.time)-mins(e.start)-(S.settings.grace||0));if(p.lunch&&p.pm)r.late+=Math.max(0,mins(p.pm.time)-mins(p.lunch.time)-S.settings.lunchMin)}
-  if(p.out){const after=off?r.worked:Math.max(0,mins(p.out.time)-mins(e.end));const ot=S.ots.find(o=>o.emp===e.id&&o.date===date&&o.status==='approved'&&o.after);
-    if(ot&&e.ot)r.ot=after;else r.extra=after}
+  if(p.out){let after=off?r.worked:Math.max(0,mins(p.out.time)-mins(e.end));const ot=S.ots.find(o=>o.emp===e.id&&o.date===date&&o.status==='approved'&&o.after);
+    if(ot&&e.ot){let cap=after;if(!off&&ot.until&&e.end)cap=Math.max(0,mins(ot.until)-mins(e.end));r.ot=Math.min(after,cap);r.extra=after-r.ot;r.otOff=off;r.otHol=!!holOn(date)}else r.extra=after}
   return r}
 function monthCalc(e,ym){const t=todayStr();const[y,m]=ym.split('-').map(Number);const n=new Date(y,m,0).getDate();
   const R={days:[],present:0,absent:0,leave:0,off:0,late:0,lateDays:0,extra:0,ot:0};
@@ -444,6 +454,25 @@ function monthCalc(e,ym){const t=todayStr();const[y,m]=ym.split('-').map(Number)
     if(c.status==='present')R.present++;if(c.status==='absent')R.absent++;if(c.status==='leave')R.leave++;if(c.status==='off')R.off++;
     R.outside=(R.outside||0)+PUNCH.filter(x=>c.p[x.k]&&c.p[x.k].outside).length;R.late+=c.late;if(c.late)R.lateDays++;R.extra+=c.extra;R.ot+=c.ot}
   let left=R.late;R.fromExtra=Math.min(R.extra,left);left-=R.fromExtra;R.fromOT=Math.min(R.ot,left);left-=R.fromOT;R.short=left;R.otPaid=R.ot-R.fromOT;return R}
+// ================= ค่าจ้าง =================
+const PAYDEF={hours:8,otMul:1.5,holOtMul:3,ssoRate:5,ssoMin:1650,ssoMax:17500,deductAbsent:true,deductShort:true};
+const payCfg=()=>Object.assign({},PAYDEF,S.settings.pay||{});
+const baht=n=>Number(Math.round(n*100)/100).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+function payCalc(e,ym){const P=(S.pay||{})[e.id];if(!P||!(+P.rate))return null;const c=payCfg(),m=monthCalc(e,ym),A=(S.payAdj||{})[e.id+'|'+ym]||{};
+  const rate=+P.rate,daily=P.type==='day'?rate:rate/30,perMin=daily/c.hours/60,R={P,m,daily,hourly:daily/c.hours};
+  // OT แยกตามอัตรา: วันทำงาน 1.5 เท่า · วันหยุด ชั่วโมงปกติ (รายเดือน 1 เท่า / รายวัน 2 เท่า ยกเว้นวันหยุดประเพณีที่ได้ค่าจ้างวันหยุดอยู่แล้ว 1 เท่า) · เกินชั่วโมงปกติในวันหยุด 3 เท่า
+  const B=[];m.days.forEach(d=>{if(!d.ot)return;if(!d.otOff)B.push({min:d.ot,mul:c.otMul,k:'w'});else{const n=Math.min(d.ot,c.hours*60);B.push({min:n,mul:P.type==='day'&&!d.otHol?2:1,k:'h'});if(d.ot>n)B.push({min:d.ot-n,mul:c.holOtMul,k:'h3'})}});
+  let used=m.fromOT;B.forEach(b=>{const x=Math.min(b.min,used);b.min-=x;used-=x});
+  R.otMin=B.reduce((a,b)=>a+b.min,0);R.otPay=B.reduce((a,b)=>a+b.min*perMin*b.mul,0);R.otParts=B;
+  const lvDays=k=>m.days.filter(d=>d.status==='leave'&&!d.off&&!!(LEAVE_TYPES.find(t=>t.k===d.leave.type)||{}).unpaid===k).reduce((a,d)=>a+(d.leave.half?0.5:1),0);
+  R.unpaid=lvDays(true);R.paidLeave=lvDays(false);R.absent=e.flex?0:m.absent;
+  if(P.type==='day'){R.workDays=m.days.filter(d=>d.status==='present'&&!d.off).length;R.holDays=m.days.filter(d=>holOn(d.date)).length;
+    R.base=(R.workDays+R.paidLeave+R.holDays)*daily;R.dedAbsent=0;R.dedUnpaid=0}
+  else{R.base=rate;R.dedAbsent=c.deductAbsent?R.absent*daily:0;R.dedUnpaid=R.unpaid*daily}
+  R.dedShort=c.deductShort&&!e.flex?m.short*perMin:0;R.plus=+A.plus||0;R.minus=+A.minus||0;R.note=A.note||'';
+  R.wage=Math.max(0,R.base-R.dedAbsent-R.dedUnpaid-R.dedShort);
+  R.ssoBase=P.sso===false?0:Math.min(c.ssoMax,Math.max(c.ssoMin,R.wage));R.sso=Math.round(R.ssoBase*c.ssoRate/100);
+  R.gross=R.wage+R.otPay+R.plus;R.net=R.gross-R.sso-R.minus;R.cost=R.gross+R.sso;return R}
 const ptime=v=>v?v.time+(v.outside?` <span class="chip warn" title="ห่างโรงงาน ${v.dist?fmt1(v.dist/1000)+' กม.':''}">นอกพื้นที่${v.dist?' '+fmt1(v.dist/1000)+' กม.':''}</span>`:''):'–';
 const stChip={present:'<span class="chip ok">มาทำงาน</span>',absent:'<span class="chip bad">ขาดงาน</span>',leave:'<span class="chip mut">ลา</span>',off:'<span class="chip mut">วันหยุด</span>',pending:'<span class="chip warn">ยังไม่เข้างาน</span>',notcome:'<span class="chip mut">ไม่มา</span>',future:''};
 
@@ -553,45 +582,49 @@ function alertBar(){const out=[];const pend=pendingInspections(),due=currentRoun
   else if(nx&&addDays(todayStr(),2)>=nx)out.push(`<div class="abar info">รอบตรวจรถถัดไป ${thDate(nx)} (ตรวจล่วงหน้าได้ 2 วัน)</div>`);
   if(owner){if(!S.settings.factorySet)out.push('<div class="abar bad">ยังไม่ได้ตั้งพิกัดโรงงาน พนักงานจะลงเวลาได้จากทุกที่ <a href="#owner" data-go-set>ไปตั้งค่า</a></div>');const n=S.leaves.filter(l=>l.status==='รออนุมัติ').length+S.ots.filter(o=>o.status==='pending').length+S.fixes.filter(f=>f.status==='pending').length+S.repairs.filter(r=>r.status==='pending').length;
     if(n)out.push(`<div class="abar warn">มีรายการรออนุมัติ ${n} รายการ <a href="#owner" data-go-approve>ไปอนุมัติ</a></div>`)}
-  else{const ot=S.ots.find(o=>o.emp===me&&o.date===todayStr()&&o.status!=='rejected'&&!o.after);if(ot)out.push(`<div class="abar warn">OT วันนี้ ${ot.status==='approved'?'อนุมัติแล้ว':'รออนุมัติ'} ส่งรูปหลังทำก่อนเลิกงาน <a href="#leave">ส่งรูป</a></div>`)}
+  else{const ot=S.ots.find(o=>o.emp===me&&o.date===todayStr()&&o.status!=='rejected'&&!o.after);if(ot)out.push(ot.status==='approved'?`<div class="abar warn">OT วันนี้อนุมัติแล้ว${ot.until?' ทำได้ถึง '+ot.until+' น.':''} ส่งรูปหลังทำก่อนเลิกงาน <a href="#leave">ส่งรูป</a></div>`:`<div class="abar info">OT วันนี้รอเจ้าของอนุมัติ ยังไม่ต้องเริ่มทำ OT <a href="#leave">ดู</a></div>`)}
   return out.join('')}
 // ================= views =================
 const V={};
 const tile=(n,v,cls='')=>`<div class="stat ${cls}"><b>${v}</b><span>${n}</span></div>`;
 function monthTiles(m,e){if(e.flex)return `<div class="stats">${tile('วันที่มาทำงาน',m.present)}${tile('วันที่ไม่มา',m.days.filter(d=>d.status==='notcome').length)}</div><p class="note">${esc(e.name)} เข้างานเวลาใดก็ได้ ไม่คิดสายและไม่มี OT วันไหนไม่สแกนถือว่าไม่มา</p>`;
-  return `<div class="stats">${tile('มาทำงาน (วัน)',m.present)}${tile('ขาดงาน (วัน)',m.absent,m.absent?'alarm':'')}${tile('ลา (วัน)',m.leave)}${tile('มาสายรวม',dur(m.late)||'0',m.late?'alarm':'')}${tile('ชดเชยแล้ว',dur(m.fromExtra+m.fromOT)||'0')}${tile('ยังต้องชดเชย',dur(m.short)||'0',m.short?'alarm':'good')}${e.ot?tile('OT ที่ได้',dur(m.otPaid)||'0'):''}</div>
+  return `<div class="stats">${tile('มาทำงาน (วัน)',m.present)}${tile('ขาดงาน (วัน)',m.absent,m.absent?'alarm':'')}${tile('ลา (วัน)',m.leave)}${tile('มาสายรวม',dur(m.late)||'0',m.late?'alarm':'')}${tile('ชดเชยแล้ว',dur(m.fromExtra+m.fromOT)||'0')}${tile('ยังต้องชดเชย',dur(m.short)||'0',m.short?'alarm':'good')}${e.ot?tile('OT ที่ได้',dur(m.otPaid)||'0'):''}${e.ot&&!owner&&e.id===me&&S.pay[me]&&S.pay[me].showOT?(()=>{const pc=payCalc(e,m.days.length?m.days[0].date.slice(0,7):todayStr().slice(0,7));return pc?tile('ค่า OT (บาท)',baht(pc.otPay)):''})():''}</div>
   <p class="note">เวลาสายต้องชดเชยให้ครบภายในเดือน: เวลาหลังเลิกงานและเวลา OT จะนำมาชดเชยสายก่อนแบบ 1:1 ส่วนที่เหลือจึงคิดเป็น OT</p>`}
 function dayRows(e,list){return `<div class="tbl"><table><tr><th>วันที่</th><th>เข้า</th><th>พัก</th><th>บ่าย</th><th>ออก</th><th>สถานะ</th><th class="num">สาย</th><th class="num">หลังเลิก</th><th class="num">OT</th></tr>
   ${list.map(c=>`<tr><td>${thDate(c.date)}</td>${PUNCH.map(x=>`<td class="num">${ptime(c.p[x.k])}</td>`).join('')}<td>${stChip[c.status]||''}</td><td class="num">${c.late?c.late+' น.':''}</td><td class="num">${c.extra?c.extra+' น.':''}</td><td class="num">${c.ot?c.ot+' น.':''}</td></tr>`).join('')}</table></div>`}
+const gateOK=()=>owner||!S.gate||S.gate.open||S.gate.emp===me;
+const gateMsg=w=>`รอ ${esc(S.gate.name)} สแกนเข้างานก่อน จึงจะ${w} (ยกเว้นวันที่ ${esc(S.gate.name)} หยุดหรือลา) <button class="btn sm ghost" id="gatechk">ตรวจอีกครั้ง</button>`;
 function blockers(){const t=todayStr(),out=[];
   if(S.trips.some(x=>x.emp===me&&!x.end))out.push('ยังไม่เช็คเอาท์งานนอกสถานที่ <a href="#trip">ไปเช็คเอาท์</a>');
   const n=fstate.emp===me?Object.keys(fstate.ph).length:0;
   if(n>0&&n<4)out.push(`รูปเติมน้ำมันยังไม่ครบ (${n}/4) <a href="#fuel">ถ่ายให้ครบ</a>`);else if(n===4)out.push('ถ่ายรูปเติมน้ำมันครบแล้วแต่ยังไม่กดบันทึก <a href="#fuel">ไปบันทึก</a>');
   const drove=S.trips.some(x=>x.emp===me&&x.date===t&&(vByPlate(x.plate)||{}).fuel);
   if(drove&&!n&&!S.fuels.some(f=>f.emp===me&&f.date===t)&&!S.noFuel[me+'|'+t])out.push('วันนี้ใช้รถ ได้เติมน้ำมันไหม? <span class="row"><a class="btn sm" href="#fuel">เติม: ถ่ายรูปบันทึก</a><button class="btn sm ghost" id="nofuel">วันนี้ไม่ได้เติม</button></span>');
-  if(S.ots.some(o=>o.emp===me&&o.date===t&&(o.status==='pending'||o.status==='approved')&&!o.after))out.push('ยังไม่ส่งรูปหลังทำ OT <a href="#leave">ส่งรูป</a>');
+  if(S.ots.some(o=>o.emp===me&&o.date===t&&o.status==='approved'&&!o.after))out.push('ยังไม่ส่งรูปหลังทำ OT <a href="#leave">ส่งรูป</a>');
   return out}
 V.checkin=()=>{
   if(owner){const t=todayStr();return `<div class="panel"><div><h1>ลงเวลาวันนี้</h1><p class="sub">${thDateLong(t)} · ดูสรุปรายเดือนในแท็บผู้บริหาร</p></div>
+    ${S.gate?`<div class="geo"><span class="dot" style="background:var(--${S.gate.open?'ok':'warn'})"></span><div style="flex:1;min-width:180px">ผู้เปิดงาน: <b>${esc(S.gate.name)}</b> · ${S.gate.open?'เปิดงานแล้ว คนอื่นพักเที่ยงและขอ OT ได้':'ยังไม่สแกนเข้า คนอื่นยังพักเที่ยงและขอ OT ไม่ได้'}</div>${S.gate.open?'':`<button class="btn sm ghost" id="gateoff">วันนี้ ${esc(S.gate.name)} หยุด</button>`}</div>`:''}
     <div class="tbl"><table><tr><th>ชื่อ</th><th>เวลางาน</th>${PUNCH.map(x=>`<th>${x.n}</th>`).join('')}<th>สถานะ</th><th class="num">สาย</th></tr>
     ${staff().map(e=>{const c=dayCalc(e,t);return `<tr><td>${esc(e.name)}</td><td>${shiftText(e)}</td>${PUNCH.map(x=>`<td class="num">${ptime(c.p[x.k])}</td>`).join('')}<td>${c.off&&!c.p.in?stChip.off:stChip[c.status]||''}</td><td class="num">${c.late?c.late+' น.':''}</td></tr>`}).join('')}</table></div></div>`}
   const e=emp(me),t=todayStr(),p=S.punches[me+'|'+t]||{},idx=PUNCH.findIndex(x=>!p[x.k]),ia=inAreaNow();
-  const bl=idx===3?blockers():[];const m=monthCalc(e,t.slice(0,7));
+  const bl=idx===3?blockers():idx===1&&!gateOK()?[gateMsg('สแกนพักเที่ยงได้')]:[];const m=monthCalc(e,t.slice(0,7));
   return `<div class="grid two"><div class="panel">
    <div><h1>ลงเวลา</h1><p class="sub">${esc(e.name)} · ${esc(e.pos)} · เวลางาน ${shiftText(e)}</p></div>
    <div class="clock" id="clk">${nowHM()}</div>
    ${isOff(e,t)?'<div class="geo">วันนี้เป็นวันหยุดของคุณ ถ้ามาทำงาน เวลาที่ทำจะนำไปชดเชยเวลาสาย</div>':''}
    ${geoBox()}
    ${idx>=0?`<div><div class="lbl">ถ่ายรูปหน้า ด้วยกล้องในแอปเท่านั้น (เลือกรูปจากคลังภาพไม่ได้)</div>${camBox('selfie','user','',false)}</div>`:''}
-   ${bl.length?`<div class="blk"><b>ยังลงเวลาเลิกงานไม่ได้</b>${bl.map(b=>`<div>${b}</div>`).join('')}</div>`:''}
-   <div class="punch">${PUNCH.map((x,i)=>{const v=p[x.k];return `<button class="pbtn ${v?'done':i===idx?'next':''}" data-p="${x.k}" ${v||i!==idx||(i===3&&bl.length)?'disabled':''}><b>${i+1}. ${x.n}</b><span>${v?v.time+(v.fix?' · แก้ไขเวลา':'')+(v.outside?' · นอกพื้นที่':''):i===idx?'กดเพื่อบันทึก':'—'}</span></button>`}).join('')}</div>
+   ${bl.length?`<div class="blk"><b>${idx===1?'ยังสแกนพักเที่ยงไม่ได้':'ยังลงเวลาเลิกงานไม่ได้'}</b>${bl.map(b=>`<div>${b}</div>`).join('')}</div>`:''}
+   <div class="punch">${PUNCH.map((x,i)=>{const v=p[x.k];return `<button class="pbtn ${v?'done':i===idx?'next':''}" data-p="${x.k}" ${v||i!==idx||((i===3||i===1)&&bl.length)?'disabled':''}><b>${i+1}. ${x.n}</b><span>${v?v.time+(v.fix?' · แก้ไขเวลา':'')+(v.outside?' · นอกพื้นที่':''):i===idx?'กดเพื่อบันทึก':'—'}</span></button>`}).join('')}</div>
    ${!gps&&S.settings.factorySet?'<p class="note" style="color:var(--bad)">รอสัญญาณ GPS ก่อนลงเวลา</p>':!ia?'<p class="note" style="color:var(--warn)">อยู่นอกพื้นที่โรงงาน ลงเวลาได้ (เช่น ทำงานนอกโรงงาน) แต่รายงานจะแสดงว่า “นอกพื้นที่”</p>':''}
   </div>
   <div class="panel"><h2>เวลาของฉัน · ${thMonth(t.slice(0,7))}</h2>${monthTiles(m,e)}<h3>7 วันล่าสุด</h3>${dayRows(e,m.days.slice(-7).reverse())}</div></div>`};
-V.checkin.bind=()=>{if(owner)return;
+V.checkin.bind=()=>{const go=$('#gateoff');if(go)go.onclick=()=>{S.dayOv[S.gate.emp+'|'+todayStr()]='off';notify('เจ้าของตั้งให้วันนี้ '+S.gate.name+' หยุด');flush().then(resync);toast('บันทึกแล้ว')};if(owner)return;
   bindCam('selfie');
   const nf=$('#nofuel');if(nf)nf.onclick=()=>{S.noFuel[me+'|'+todayStr()]=true;save();toast('บันทึกว่าวันนี้ไม่ได้เติมน้ำมัน');render()};
   $$('[data-p]').forEach(b=>b.onclick=()=>{if(S.settings.factorySet&&(!gps||Date.now()-gps.t>120000))return toast('ยังหาตำแหน่ง GPS ไม่ได้ รอสักครู่');const outside=!inAreaNow(),dist=gps?Math.round(hav(gps,S.settings)):null;
+    if(b.dataset.p==='lunch'&&!gateOK())return toast('รอ '+S.gate.name+' สแกนเข้างานก่อน');
     if(!shots.selfie)return toast('ถ่ายรูปหน้าก่อนกดลงเวลา');if(b.dataset.p==='out'&&blockers().length)return toast('มีงานค้าง ยังเลิกงานไม่ได้');
     const k=me+'|'+todayStr();S.punches[k]=S.punches[k]||{};const t=nowHM();S.punches[k][b.dataset.p]={time:t,img:shots.selfie,lat:gps?gps.lat:null,lng:gps?gps.lng:null,acc:gps?Math.round(gps.acc):null,outside,dist};delete shots.selfie;
     const n=PUNCH.find(x=>x.k===b.dataset.p).n;const c=dayCalc(emp(me),todayStr());notify(`${emp(me).name} ${n} ${t} น.${b.dataset.p==='in'&&c.late?' (สาย '+c.late+' นาที)':''}${outside?' · นอกพื้นที่ ห่างโรงงาน '+fmt1(dist/1000)+' กม.':''}`);save();toast(n+' '+t+' น.'+(outside?' (นอกพื้นที่)':''));render()})};
@@ -988,15 +1021,25 @@ V.leave=()=>{if(owner)return `<div class="panel"><h1>ลา · OT</h1><p class="
     <label id="ldocl">แนบเอกสาร <span id="ldoch">(ใบรับรองแพทย์ถ้าลาป่วยตั้งแต่ ${S.rules.sickCertDays} วัน)</span><input type="file" id="ldoc" accept="image/*,application/pdf"></label>
     <p class="note">นัดแพทย์: ให้แนบใบนัดและยื่นทันทีที่ได้ใบนัดจากการตรวจครั้งล่าสุด · ลากิจแจ้งล่วงหน้า ${S.rules.personalNotice} วัน · พักร้อนแจ้งล่วงหน้า ${S.rules.annualNotice} วัน · ไม่สแกนเข้างานและไม่มีใบลาที่อนุมัติ ถือว่าขาดงาน</p>
     <button class="btn" id="lsend">ส่งคำขอลา</button></div>`;
-  if(lsub==='ot'){const today=S.ots.find(o=>o.emp===me&&o.date===t);const dl=e.end?hm(mins(e.end)-15):'';
-    body=!e.ot?`<div class="panel"><p>ตำแหน่งของคุณไม่มี OT</p></div>`:today?`<div class="panel"><h2>OT วันนี้</h2><p><b>${esc(today.task)}</b> ${chipLeave(today.status)}</p>${today.before?`<img class="th" src="${today.before}" alt="รูปก่อนทำ" style="width:120px;height:90px;object-fit:cover;border-radius:8px">`:''}
-      ${today.status!=='rejected'&&!today.after?`<div><div class="lbl">รูปหลังทำ (ส่งก่อนลงเวลาเลิกงาน)</div>${camBox('otafter','environment')}</div><button class="btn" id="otafter_send">ส่งรูปหลังทำ</button>`:today.after?'<p class="note">ส่งรูปหลังทำแล้ว</p>':''}</div>`
-     :`<div class="panel"><h2>ขอเปิด OT วันนี้</h2><p class="note">ต้องขอภายใน ${dl} น. (ก่อนเลิกงาน 15 นาที) · เวลา OT จะนำไปชดเชยเวลาสายของเดือนก่อน แล้วส่วนที่เหลือจึงคิดเป็น OT</p>
-      <label>งานที่จะทำ<textarea id="ottask" placeholder="เช่น ล้างถังน้ำมัน 20 ใบ"></textarea></label><div><div class="lbl">รูปก่อนทำ</div>${camBox('otbefore','environment')}</div><button class="btn" id="otsend">ส่งคำขอ OT</button></div>`}
+  if(lsub==='ot'){const today=S.ots.find(o=>o.emp===me&&o.date===t&&o.status!=='rejected')||S.ots.find(o=>o.emp===me&&o.date===t);const dl=e.end?hm(mins(e.end)-15):'';
+    const byTxt=o=>o.by&&o.by!==o.emp?` · เปิดโดย ${esc(o.byOwner?'เจ้าของ':emp(o.by).name)}`:'';
+    const mineP=!e.ot?`<div class="panel"><p>ตำแหน่งของคุณไม่มี OT</p></div>`:today?`<div class="panel"><h2>OT วันนี้</h2><p><b>${esc(today.task)}</b> ${chipLeave(today.status)}</p><p class="note">${today.until?'ทำได้ถึง '+today.until+' น.':''}${byTxt(today)}</p>${today.before?`<img class="th" src="${today.before}" alt="รูปก่อนทำ" style="width:120px;height:90px;object-fit:cover;border-radius:8px">`:''}
+      ${today.status==='pending'?'<div class="blk">รอเจ้าของอนุมัติ ยังไม่ต้องเริ่มทำ OT · ถ้าไม่ได้อนุมัติก่อนเลิกงาน เวลาหลังเลิกงานจะไม่คิดเป็น OT</div>'
+       :today.status==='approved'&&!today.after?`<div><div class="lbl">รูปหลังทำ (ส่งก่อนลงเวลาเลิกงาน)</div>${camBox('otafter','environment')}</div><button class="btn" id="otafter_send">ส่งรูปหลังทำ</button>`:today.after?'<p class="note">ส่งรูปหลังทำแล้ว</p>':''}</div>`
+     :!gateOK()?`<div class="panel"><h2>ขอเปิด OT วันนี้</h2><div class="blk">${gateMsg('ขอ OT ได้')}</div></div>`
+     :`<div class="panel"><h2>ขอเปิด OT วันนี้</h2><p class="note">ต้องขอภายใน ${dl} น. (ก่อนเลิกงาน 15 นาที) · ทำ OT ได้เมื่อเจ้าของอนุมัติแล้วเท่านั้น · เวลา OT จะนำไปชดเชยเวลาสายของเดือนก่อน ส่วนที่เหลือจึงคิดเป็น OT</p>
+      <label>งานที่จะทำ<textarea id="ottask" placeholder="เช่น ล้างถังน้ำมัน 20 ใบ"></textarea></label><label>ทำถึงเวลา<input type="time" id="otuntil" value="${e.end?hm(mins(e.end)+60):''}"></label><div><div class="lbl">รูปก่อนทำ</div>${camBox('otbefore','environment')}</div><button class="btn" id="otsend">ส่งคำขอ OT</button></div>`;
+    const opener=(S.settings.otOpeners||[]).includes(me),cand=staff().filter(x=>x.ot&&x.id!==me),given=S.ots.filter(o=>o.by===me&&o.emp!==me&&o.date===t);
+    const openP=!opener?'':`<div class="panel"><h2>เปิด OT ให้พนักงานคนอื่น</h2><p class="note">เจ้าของให้สิทธิ์คุณเปิด OT แทน ทุกคำขอยังต้องรอเจ้าของอนุมัติก่อนเริ่มทำ</p>
+      ${!gateOK()?`<div class="blk">${gateMsg('เปิด OT ได้')}</div>`:`<label>พนักงาน<select id="ogemp">${cand.map(x=>`<option value="${x.id}">${esc(x.name)} (เลิก ${x.end} น.)</option>`).join('')}</select></label>
+      <label>งานที่ให้ทำ<textarea id="ogtask"></textarea></label><label>ทำถึงเวลา<input type="time" id="oguntil"></label><div><div class="lbl">รูปก่อนทำ</div>${camBox('otgive','environment')}</div><button class="btn" id="ogsend">ส่งคำขอ OT ให้คนนี้</button>`}
+      ${given.length?`<h3>ที่คุณเปิดให้วันนี้</h3><div class="list">${given.map(o=>`<div class="item"><div class="grow"><b>${esc(emp(o.emp).name)}</b><div class="note">${esc(o.task)}${o.until?' · ถึง '+o.until+' น.':''}</div></div>${chipLeave(o.status)}</div>`).join('')}</div>`:''}</div>`;
+    let payP='';const P=S.pay[me];if(e.ot&&P&&P.showOT){const pc=payCalc(e,t.slice(0,7));if(pc)payP=`<div class="panel"><h2>OT เดือนนี้</h2><div class="stats">${tile('ชั่วโมง OT ที่ได้',dur(pc.otMin)||'0')}${tile('ค่า OT (บาท)',baht(pc.otPay))}</div><p class="note">ยอดประมาณการถึงวันนี้ หลังหักชดเชยเวลาสายแล้ว ยอดจริงตามที่เจ้าของจ่าย</p></div>`}
+    body=mineP+openP+payP}
   if(lsub==='fix')body=`<div class="panel"><h2>ขอแก้เวลา (ลืมสแกน)</h2><div class="f2"><label>วันที่<input type="date" id="fxd" value="${t}"></label><label>รายการ<select id="fxp">${PUNCH.map(x=>`<option value="${x.k}">${x.n}</option>`).join('')}</select></label><label>เวลาจริง<input type="time" id="fxt"></label></div><label>เหตุผล<textarea id="fxr"></textarea></label><button class="btn" id="fxsend">ส่งคำขอ</button><p class="note">เจ้าของต้องอนุมัติก่อน เวลาที่แก้จะติดป้าย “แก้ไขเวลา”</p></div>`;
   if(lsub==='hist'){const L=S.leaves.filter(l=>l.emp===me).slice().reverse(),O=S.ots.filter(o=>o.emp===me).slice().reverse(),F=S.fixes.filter(f=>f.emp===me).slice().reverse();
     body=`<div class="panel"><h2>การลา</h2>${L.length?`<div class="list">${L.map(l=>`<div class="item"><div class="grow"><b>${ltName(l.type)} ${l.days} วัน</b><div class="note">${thDate(l.from)}${l.to!==l.from?' – '+thDate(l.to):''} · ${esc(l.reason)}${l.doc?' · แนบเอกสารแล้ว':''}</div></div>${chipLeave(l.status)}</div>`).join('')}</div>`:'<p class="note">ไม่มี</p>'}
-     <h2>OT</h2>${O.length?`<div class="list">${O.map(o=>`<div class="item"><div class="grow"><b>${thDate(o.date)}</b><div class="note">${esc(o.task)}${o.after?' · ส่งรูปหลังทำแล้ว':''}</div></div>${chipLeave(o.status)}</div>`).join('')}</div>`:'<p class="note">ไม่มี</p>'}
+     <h2>OT</h2>${O.length?`<div class="list">${O.map(o=>`<div class="item"><div class="grow"><b>${thDate(o.date)}</b><div class="note">${esc(o.task)}${o.until?' · ถึง '+o.until+' น.':''}${o.after?' · ส่งรูปหลังทำแล้ว':''}</div></div>${chipLeave(o.status)}</div>`).join('')}</div>`:'<p class="note">ไม่มี</p>'}
      <h2>ขอแก้เวลา</h2>${F.length?`<div class="list">${F.map(f=>`<div class="item"><div class="grow"><b>${thDate(f.date)} ${PUNCH.find(x=>x.k===f.punch).n} ${f.time}</b><div class="note">${esc(f.reason)}</div></div>${chipLeave(f.status)}</div>`).join('')}</div>`:'<p class="note">ไม่มี</p>'}</div>`}
   return `<div class="stack"><div><h1>ลา · OT</h1><p class="sub">${esc(e.name)} · เห็นเฉพาะข้อมูลของตัวเอง</p></div><div class="subnav">${tabs.map(([k,n])=>`<button data-ls="${k}" class="${lsub===k?'on':''}">${n}</button>`).join('')}</div>${body}</div>`};
 V.leave.bind=()=>{if(owner)return;$$('[data-ls]').forEach(b=>b.onclick=()=>{lsub=b.dataset.ls;render()});const e=emp(me),t=todayStr();
@@ -1005,13 +1048,16 @@ V.leave.bind=()=>{if(owner)return;$$('[data-ls]').forEach(b=>b.onclick=()=>{lsub
     $('#lsend').onclick=()=>{const type=lt.value,from=$('#lf').value,to=$('#lto').value,h=$('#lh').value,reason=$('#lr').value.trim();if(!reason)return toast('ระบุเหตุผล');if(to<from)return toast('วันที่สิ้นสุดต้องไม่ก่อนวันเริ่ม');
       const days=h==='1'?workdays(from,to,e):0.5,ahead=Math.round((new Date(from)-new Date(t))/864e5);
       if(type==='doctor'&&!ldoc)return toast('แนบใบนัดแพทย์ก่อนส่ง');if(type==='personal'&&ahead<S.rules.personalNotice)return toast('ลากิจต้องแจ้งล่วงหน้า '+S.rules.personalNotice+' วัน');if(type==='annual'&&ahead<S.rules.annualNotice)return toast('ลาพักร้อนต้องแจ้งล่วงหน้า '+S.rules.annualNotice+' วัน');
-      if(type==='sick'&&days>=S.rules.sickCertDays&&!ldoc)return toast('ลาป่วย '+days+' วัน ต้องแนบใบรับรองแพทย์');const qk=qKey(type),rem=((S.quota[e.pos]||{})[qk]||0)-used(me,qk);if(days>rem)return toast('วันลาคงเหลือไม่พอ (เหลือ '+rem+' วัน)');
+      if(type==='sick'&&days>=S.rules.sickCertDays&&!ldoc)return toast('ลาป่วย '+days+' วัน ต้องแนบใบรับรองแพทย์');const qk=qKey(type),rem=((S.quota[e.pos]||{})[qk]||0)-used(me,qk);if(type!=='unpaid'&&days>rem)return toast('วันลาคงเหลือไม่พอ (เหลือ '+rem+' วัน)');
       S.leaves.push({id:'l'+Date.now(),emp:me,type,from,to,days,half:h==='1'?'':h,reason,doc:ldoc,status:'รออนุมัติ',at:t});ldoc='';notify(`${e.name} ขอ${ltName(type)} ${days} วัน (${thDate(from)})${type==='doctor'?' แนบใบนัดแล้ว':''}`);save();toast('ส่งคำขอแล้ว');lsub='hist';render()}}
-  bindCam('otbefore');bindCam('otafter');
-  const os=$('#otsend');if(os)os.onclick=()=>{const task=$('#ottask').value.trim();if(!task)return toast('ระบุงานที่จะทำ');if(!shots.otbefore)return toast('ถ่ายรูปก่อนทำ');
+  bindCam('otbefore');bindCam('otafter');bindCam('otgive');
+  const os=$('#otsend');if(os)os.onclick=()=>{if(!gateOK())return toast('รอ '+S.gate.name+' สแกนเข้างานก่อน');const task=$('#ottask').value.trim(),until=$('#otuntil').value;if(!task)return toast('ระบุงานที่จะทำ');if(!until||until<=e.end)return toast('ระบุเวลาที่จะทำ OT ถึง (หลังเวลาเลิกงาน '+e.end+' น.)');if(!shots.otbefore)return toast('ถ่ายรูปก่อนทำ');
     if(!(S.punches[me+'|'+t]||{}).in)return toast('ต้องลงเวลาเข้างานวันนี้ก่อน');if(!testMode()&&nowHM()>hm(mins(e.end)-15))return toast('เลยเวลาขอ OT แล้ว (ต้องขอภายใน '+hm(mins(e.end)-15)+' น.)');
-    S.ots.push({id:'o'+Date.now(),emp:me,date:t,task,before:shots.otbefore,reqAt:nowHM(),status:'pending'});delete shots.otbefore;notify(`${e.name} ขอเปิด OT: ${task}`);save();toast('ส่งคำขอ OT แล้ว');render()};
-  const oa=$('#otafter_send');if(oa)oa.onclick=()=>{if(!shots.otafter)return toast('ถ่ายรูปหลังทำก่อน');const o=S.ots.find(x=>x.emp===me&&x.date===t);o.after=shots.otafter;o.afterAt=nowHM();delete shots.otafter;notify(`${e.name} ส่งรูปหลังทำ OT`);save();toast('ส่งรูปแล้ว');render()};
+    S.ots.push({id:'o'+Date.now(),emp:me,date:t,task,until,before:shots.otbefore,reqAt:nowHM(),status:'pending'});delete shots.otbefore;notify(`${e.name} ขอเปิด OT ถึง ${until} น.: ${task}`);save();toast('ส่งคำขอ OT แล้ว รอเจ้าของอนุมัติ');render()};
+  const og=$('#ogsend');if(og)og.onclick=()=>{const te=emp($('#ogemp').value),task=$('#ogtask').value.trim(),until=$('#oguntil').value;if(!te.id)return toast('เลือกพนักงาน');if(!task)return toast('ระบุงานที่ให้ทำ');if(!until||until<=te.end)return toast('ระบุเวลาที่ทำ OT ถึง (หลังเวลาเลิกงาน '+te.end+' น.)');if(!shots.otgive)return toast('ถ่ายรูปก่อนทำ');
+    if(!testMode()&&nowHM()>hm(mins(te.end)-15))return toast('เลยเวลาขอ OT ของ '+te.name+' แล้ว (ต้องขอภายใน '+hm(mins(te.end)-15)+' น.)');
+    S.ots.push({id:'o'+Date.now(),emp:te.id,by:me,date:t,task,until,before:shots.otgive,reqAt:nowHM(),status:'pending'});delete shots.otgive;notify(`${e.name} เปิด OT ให้ ${te.name} ถึง ${until} น.: ${task}`);save();toast('ส่งคำขอแล้ว รอเจ้าของอนุมัติ');render()};
+  const oa=$('#otafter_send');if(oa)oa.onclick=()=>{if(!shots.otafter)return toast('ถ่ายรูปหลังทำก่อน');const o=S.ots.find(x=>x.emp===me&&x.date===t&&x.status==='approved');o.after=shots.otafter;o.afterAt=nowHM();delete shots.otafter;notify(`${e.name} ส่งรูปหลังทำ OT`);save();toast('ส่งรูปแล้ว');render()};
   const fx=$('#fxsend');if(fx)fx.onclick=()=>{const time=$('#fxt').value,reason=$('#fxr').value.trim();if(!time||!reason)return toast('กรอกเวลาและเหตุผล');S.fixes.push({id:'f'+Date.now(),emp:me,date:$('#fxd').value,punch:$('#fxp').value,time,reason,status:'pending'});notify(`${e.name} ขอแก้เวลา ${thDate($('#fxd').value)}`);save();toast('ส่งคำขอแล้ว');lsub='hist';render()}};
 
 // ----- calendar -----
@@ -1025,28 +1071,52 @@ function calItems(y,m){const map={},first=ds(new Date(y,m,1)),last=ds(new Date(y
   S.leaves.filter(l=>l.status!=='ไม่อนุมัติ'&&mine(l)).forEach(l=>{for(let d=l.from;d<=l.to;d=addDays(d,1))if(d>=first&&d<=last)add(d,{cls:l.status==='อนุมัติ'?'e-leave':'e-pending',label:(owner?emp(l.emp).name+' ':'')+ltName(l.type),sub:l.status})});
   roundDates(y,m).forEach(d=>add(d,{cls:'e-process',label:'รอบตรวจรถ',sub:'ตรวจรถทุกคันให้ครบ'}));
   add(last,{cls:'e-kpi',label:'ประเมินผลงาน',sub:'เจ้าของประเมินพนักงาน'});
-  (owner?staff():[emp(me)]).filter(e=>e.offRule!=='none').forEach(e=>{for(let d=first;d<=last;d=addDays(d,1))if(isOff(e,d)&&!S.events.some(x=>x.type==='holiday'&&x.date===d))add(d,{cls:'e-off',label:owner?'หยุด '+e.name:'วันหยุดของฉัน',sub:offRuleText(e)})});
+  (owner?staff():[emp(me)]).forEach(e=>{for(let d=first;d<=last;d=addDays(d,1))if(isOff(e,d)&&!holOn(d)){const sb=!S.dayOv[e.id+'|'+d]&&subOff(e,d);add(d,{cls:'e-off',label:(owner?'หยุด '+e.name:'วันหยุดของฉัน')+(sb?' (ชดเชย)':''),sub:sb?'หยุดชดเชยวันหยุดประเพณีที่ตรงกับวันหยุดประจำสัปดาห์':S.dayOv[e.id+'|'+d]?'เจ้าของกำหนด':offRuleText(e)})}});
   return map}
-V.calendar=()=>{const map=calItems(calY,calM),t=todayStr(),pre=ds(new Date(calY,calM,1)).slice(0,7);if(!calSel||calSel.slice(0,7)!==pre)calSel=t.slice(0,7)===pre?t:pre+'-01';
+// ----- ปฏิทินทั้งปี + วันหยุดประเพณี -----
+const HOL_PRESET={2027:[...['2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03','2027-01-04','2027-01-05'].map(d=>[d,'หยุดปีใหม่ 2570',0]),
+  ...['2027-04-13','2027-04-14','2027-04-15'].map(d=>[d,'วันสงกรานต์',1]),['2027-05-01','วันแรงงานแห่งชาติ',1],['2027-08-12','วันแม่แห่งชาติ',1],['2027-12-05','วันพ่อแห่งชาติ',1],
+  ...['2027-12-29','2027-12-30','2027-12-31'].map(d=>[d,'หยุดปีใหม่ 2571 (ต่อถึง 5 ม.ค. 2571)',0])]};
+let yPerson='';
+function yearView(){const y=calY,t=todayStr(),pe=owner?(yPerson&&emp(yPerson).id?emp(yPerson):null):emp(me),hol=S.events.filter(x=>x.type==='holiday'&&x.date.startsWith(y+'')).sort((a,b)=>a.date<b.date?-1:1);
+  const mon=m=>{const sd=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();let c='';for(let i=0;i<sd;i++)c+='<i></i>';
+    for(let d=1;d<=n;d++){const k=ds(new Date(y,m,d)),h=holOn(k),o=!h&&pe&&isOff(pe,k);c+=`<i class="${h?'yh':o?'yo':''}${new Date(y,m,d).getDay()===0?' ys':''}${k===t?' yt':''}" title="${esc(h?h.title:o?'วันหยุดของ '+pe.name:'')}">${d}</i>`}
+    return `<div class="ym"><b>${new Date(y,m,1).toLocaleDateString('th-TH',{month:'long'})}</b><div class="yg">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(x=>`<u>${x}</u>`).join('')}${c}</div></div>`};
+  const pre=HOL_PRESET[y]||[];
+  return `<div class="panel"><div class="row"><h2 style="flex:1">ปฏิทินการทำงานปี ${y+543}</h2>${owner?`<label class="noprint" style="flex-direction:row;align-items:center;gap:6px">แสดงวันหยุดของ<select id="yperson" style="width:auto"><option value="">(เฉพาะวันหยุดบริษัท)</option>${staff().map(e=>`<option value="${e.id}" ${yPerson===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select></label>`:''}<button class="btn sm ghost noprint" onclick="print()">พิมพ์</button></div>
+   <div class="legend"><span><i class="sw e-holiday"></i>วันหยุดบริษัท</span>${pe?`<span><i class="sw yo"></i>วันหยุดของ ${esc(pe.name)}</span>`:''}</div>
+   <div class="year">${Array.from({length:12},(_,m)=>mon(m)).join('')}</div>
+   <h3>วันหยุดบริษัทปี ${y+543} (${hol.length} วัน)</h3>${hol.length?`<div class="tbl"><table><tr><th>วันที่</th><th>วันหยุด</th><th>ชดเชยถ้าตรงวันหยุดประจำสัปดาห์</th>${owner?'<th class="noprint"></th>':''}</tr>${hol.map(h=>`<tr><td>${thDateLong(h.date)}</td><td>${esc(h.title)}</td><td>${h.sub?'ชดเชย':'–'}</td>${owner?`<td class="noprint"><button class="btn sm ghost" data-del="${h.id}">ลบ</button></td>`:''}</tr>`).join('')}</table></div>`:'<p class="note">ยังไม่มีวันหยุดบริษัทในปีนี้</p>'}
+   <p class="note">กฎหมายแรงงานกำหนดวันหยุดตามประเพณีอย่างน้อย 13 วันต่อปี รวมวันแรงงานแห่งชาติ · ถ้าวันหยุดที่ติ๊ก “ชดเชย” ตรงกับวันหยุดประจำสัปดาห์ของใคร ระบบให้คนนั้นหยุดชดเชยวันทำงานถัดไปเอง</p></div>
+  ${owner&&pre.length&&pre.every(([d])=>holOn(d))?`<div class="panel noprint"><p class="note">ตั้งวันหยุดประเพณีปี ${y+543} ครบตามร่างแล้ว ลบหรือเพิ่มรายวันได้จากตารางด้านบนและปฏิทินรายเดือน</p></div>`:owner&&pre.length?`<div class="panel noprint"><h2>ตั้งวันหยุดประเพณีปี ${y+543}</h2><p class="note">ร่างตามที่กำหนด: ปีใหม่ 8 วัน สงกรานต์ 3 วัน วันแรงงาน วันแม่ วันพ่อ · แก้วันที่หรือเอาติ๊กออกได้ก่อนกดเพิ่ม วันที่มีอยู่แล้วระบบจะข้าม</p>
+   <div class="tbl"><table><tr><th></th><th>วันที่</th><th>ชื่อ</th><th>ชดเชย</th></tr>${pre.map(([d,n,sb],i)=>`<tr><td><input type="checkbox" data-hp="${i}" checked aria-label="เลือก"></td><td><input type="date" data-hpd="${i}" value="${d}" style="width:auto"></td><td><input data-hpn="${i}" value="${esc(n)}" style="width:240px"></td><td><input type="checkbox" data-hps="${i}" ${sb?'checked':''} aria-label="ชดเชย"></td></tr>`).join('')}</table></div>
+   <button class="btn" id="hpadd" style="align-self:flex-start">เพิ่มวันหยุดที่เลือกลงปฏิทิน</button></div>`:''}`}
+V.calendar=()=>{if(calView==='year')return `<div class="stack"><div class="row noprint"><div style="flex:1;min-width:200px"><h1>ปฏิทิน</h1><p class="sub">ปฏิทินการทำงานทั้งปี</p></div><div class="row"><button class="btn sm ghost" id="yprev" aria-label="ปีก่อน">‹</button><b class="mname">ปี ${calY+543}</b><button class="btn sm ghost" id="ynext" aria-label="ปีถัดไป">›</button></div></div>
+  <div class="subnav noprint">${[['all','ทั้งหมด'],['trip','ออกเก็บ'],['hr','HR'],['year','ทั้งปี']].map(([k,n])=>`<button data-cv="${k}" class="${calView===k?'on':''}">${n}</button>`).join('')}</div>${yearView()}</div>`;
+  const map=calItems(calY,calM),t=todayStr(),pre=ds(new Date(calY,calM,1)).slice(0,7);if(!calSel||calSel.slice(0,7)!==pre)calSel=t.slice(0,7)===pre?t:pre+'-01';
   const sd=new Date(calY,calM,1).getDay(),n=new Date(calY,calM+1,0).getDate();let cells='';for(let i=0;i<sd;i++)cells+='<div class="cd blank"></div>';
   for(let d=1;d<=n;d++){const k=ds(new Date(calY,calM,d)),its=map[k]||[];cells+=`<button class="cd${k===t?' today':''}${k===calSel?' sel':''}${new Date(calY,calM,d).getDay()===0?' sun':''}" data-day="${k}" aria-label="${thDate(k)} ${its.length} รายการ"><span class="dn">${d}</span><span class="evs">${its.slice(0,3).map(i=>`<i class="ev ${i.cls}">${esc(i.label)}</i>`).join('')}${its.length>3?`<i class="more">+${its.length-3}</i>`:''}</span></button>`}
   const day=map[calSel]||[],op=planOpen&&planById(planOpen);
   const legend=[['e-trip','ออกเก็บ'],['e-meeting','ประชุม'],['e-training','อบรม'],['e-holiday','วันหยุดบริษัท'],['e-off','วันหยุดประจำสัปดาห์'],['e-leave','ลา'],['e-pending','รออนุมัติ'],['e-process','รอบตรวจรถ'],['e-kpi','ประเมิน']].filter(([c])=>calView==='all'||(calView==='trip')===(c==='e-trip'));
   return `<div class="stack"><div class="row"><div style="flex:1;min-width:200px"><h1>ปฏิทิน</h1><p class="sub">แผนออกเก็บ และงาน HR: ประชุม วันหยุด วันลา รอบตรวจรถ</p></div>
    <div class="row"><button class="btn sm ghost" id="cprev" aria-label="เดือนก่อน">‹</button><b class="mname">${thMonth(pre)}</b><button class="btn sm ghost" id="cnext" aria-label="เดือนถัดไป">›</button><button class="btn sm ghost" id="ctoday">วันนี้</button></div></div>
-  <div class="subnav">${[['all','ทั้งหมด'],['trip','ออกเก็บ'],['hr','HR']].map(([k,n])=>`<button data-cv="${k}" class="${calView===k?'on':''}">${n}</button>`).join('')}</div>
+  <div class="subnav">${[['all','ทั้งหมด'],['trip','ออกเก็บ'],['hr','HR'],['year','ทั้งปี']].map(([k,n])=>`<button data-cv="${k}" class="${calView===k?'on':''}">${n}</button>`).join('')}</div>
   <div class="panel"><div class="legend">${legend.map(([c,n])=>`<span><i class="sw ${c}"></i>${n}</span>`).join('')}</div>
    <div class="cal">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(d=>`<div class="dow">${d}</div>`).join('')}${cells}</div></div>
   <div class="grid two"><div class="panel"><h2>${thDateLong(calSel)}</h2>${day.length?`<div class="list">${day.map(i=>`<div class="item"><i class="sw ${i.cls}" style="margin-top:7px"></i><div class="grow"><b>${esc(i.label)}</b><div class="note">${esc(i.sub||'')}</div></div>${i.pid?`<button class="btn sm ${planOpen===i.pid?'':'ghost'}" data-popen="${i.pid}">เปิดแผน</button>`:''}${owner&&i.id?`<button class="btn sm ghost" data-del="${i.id}">ลบ</button>`:''}</div>`).join('')}</div>`:'<p class="note">ไม่มีรายการ</p>'}</div>
    <div class="stack">${calView!=='hr'?`<div class="panel"><h2>เพิ่มแผนออกเก็บ</h2>${newPlanForm('cp',calSel)}</div>`:''}
-   ${owner&&calView!=='trip'?`<div class="panel"><h2>เพิ่มนัดหมาย HR</h2><label>หัวข้อ<input id="evt"></label><div class="f2"><label>ประเภท<select id="evy">${Object.entries(ETYPES).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label><label>วันที่<input type="date" id="evd" value="${calSel}"></label><label>เวลา<input type="time" id="evtime"></label><label>ผู้เข้าร่วม<input id="evw" placeholder="ทุกคน หรือระบุชื่อ"></label></div><label>รายละเอียด<textarea id="evn"></textarea></label><button class="btn" id="evadd">เพิ่มนัดหมาย</button><p class="note">“วันหยุดบริษัท” จะเป็นวันหยุดของทุกคนอัตโนมัติ</p></div>`:''}</div></div>
+   ${owner&&calView!=='trip'?`<div class="panel"><h2>เพิ่มนัดหมาย HR</h2><label>หัวข้อ<input id="evt"></label><div class="f2"><label>ประเภท<select id="evy">${Object.entries(ETYPES).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label><label>วันที่<input type="date" id="evd" value="${calSel}"></label><label>เวลา<input type="time" id="evtime"></label><label>ผู้เข้าร่วม<input id="evw" placeholder="ทุกคน หรือระบุชื่อ"></label></div><label>รายละเอียด<textarea id="evn"></textarea></label><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="evsub" style="width:auto"> วันหยุดประเพณี: ให้หยุดชดเชยถ้าตรงกับวันหยุดประจำสัปดาห์</label><button class="btn" id="evadd">เพิ่มนัดหมาย</button><p class="note">“วันหยุดบริษัท” จะเป็นวันหยุดของทุกคนอัตโนมัติ</p></div>`:''}</div></div>
   ${op?planEditor(op):''}</div>`};
-V.calendar.bind=()=>{$('#cprev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}calSel=null;planOpen=null;render()};$('#cnext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}calSel=null;planOpen=null;render()};
+V.calendar.bind=()=>{$$('[data-cv]').forEach(b=>b.onclick=()=>{calView=b.dataset.cv;render()});$$('[data-del]').forEach(b=>b.onclick=()=>{S.events=S.events.filter(e=>e.id!==b.dataset.del);save();render()});
+  if(calView==='year'){$('#yprev').onclick=()=>{calY--;render()};$('#ynext').onclick=()=>{calY++;render()};const yp=$('#yperson');if(yp)yp.onchange=()=>{yPerson=yp.value;render()};
+    const ha=$('#hpadd');if(ha)ha.onclick=()=>{let n=0;$$('[data-hp]').forEach(c=>{if(!c.checked)return;const i=c.dataset.hp,date=$(`[data-hpd="${i}"]`).value,title=$(`[data-hpn="${i}"]`).value.trim();if(!date||!title||holOn(date))return;
+      S.events.push({id:'ev'+Date.now().toString(36)+i,title,type:'holiday',date,time:'',who:'ทุกคน',note:'วันหยุดตามประเพณี',sub:$(`[data-hps="${i}"]`).checked});n++});save();toast(n?'เพิ่มวันหยุด '+n+' วันแล้ว':'ไม่มีวันใหม่ให้เพิ่ม');render()};return}
+  $('#cprev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}calSel=null;planOpen=null;render()};$('#cnext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}calSel=null;planOpen=null;render()};
   $('#ctoday').onclick=()=>{const d=new Date();calY=d.getFullYear();calM=d.getMonth();calSel=todayStr();render()};$$('[data-day]').forEach(b=>b.onclick=()=>{calSel=b.dataset.day;planOpen=null;render()});
   $$('[data-cv]').forEach(b=>b.onclick=()=>{calView=b.dataset.cv;render()});
   $$('[data-popen]').forEach(b=>b.onclick=()=>{planOpen=planOpen===b.dataset.popen?null:b.dataset.popen;render();const el=$('[data-map]');if(el)el.scrollIntoView({block:'center'})});
   $$('[data-del]').forEach(b=>b.onclick=()=>{S.events=S.events.filter(e=>e.id!==b.dataset.del);save();render()});bindPlanEditors();
-  const a=$('#evadd');if(a)a.onclick=()=>{const title=$('#evt').value.trim(),date=$('#evd').value;if(!title||!date)return toast('กรอกหัวข้อและวันที่');S.events.push({id:'ev'+Date.now(),title,type:$('#evy').value,date,time:$('#evtime').value,who:$('#evw').value,note:$('#evn').value});const d=new Date(date+'T00:00');calY=d.getFullYear();calM=d.getMonth();calSel=date;save();toast('เพิ่มแล้ว');render()}};
+  const a=$('#evadd');if(a)a.onclick=()=>{const title=$('#evt').value.trim(),date=$('#evd').value;if(!title||!date)return toast('กรอกหัวข้อและวันที่');S.events.push({id:'ev'+Date.now(),title,type:$('#evy').value,date,time:$('#evtime').value,who:$('#evw').value,note:$('#evn').value,sub:$('#evy').value==='holiday'&&$('#evsub').checked});const d=new Date(date+'T00:00');calY=d.getFullYear();calM=d.getMonth();calSel=date;save();toast('เพิ่มแล้ว');render()}};
 
 // ----- org chart (generated from staff data) -----
 const isHead=e=>/head/i.test(e.pos);
@@ -1062,10 +1132,11 @@ V.org=()=>{const heads=staff().filter(isHead),act=staff().filter(e=>!isHead(e)),
 // ----- owner -----
 let osub='approve',oYm=null,oEmp=null,kEmp=null;
 const O={};
+function confirmDel(b){if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='แตะอีกครั้งเพื่อลบ';b.style.color='var(--bad)';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='ลบ';b.style.color=''}},4000);return false}
 O.approve=()=>{const L=S.leaves.filter(l=>l.status==='รออนุมัติ'),OT=S.ots.filter(o=>o.status==='pending'),F=S.fixes.filter(f=>f.status==='pending'),R=S.repairs.filter(r=>r.status==='pending');
   return `<div class="grid two">
   <div class="panel"><h2>การลา (${L.length})</h2>${L.length?`<div class="list">${L.map(l=>{const e=emp(l.emp),qk=qKey(l.type),rem=((S.quota[e.pos]||{})[qk]||0)-used(l.emp,qk);return `<div class="item">${l.doc&&/^(data:|ph:)/.test(l.doc)?`<img class="th" src="${l.doc}" alt="เอกสารแนบ">`:''}<div class="grow"><b>${esc(e.name)} · ${ltName(l.type)} ${l.days} วัน</b><div class="note">${thDate(l.from)}${l.to!==l.from?' – '+thDate(l.to):''} · คงเหลือ ${rem} วัน${l.doc?' · แนบเอกสาร':''}</div><div>${esc(l.reason)}</div></div><div class="row"><button class="btn sm" data-al="${l.id}">อนุมัติ</button><button class="btn sm ghost" data-rl="${l.id}">ไม่อนุมัติ</button></div></div>`}).join('')}</div>`:'<p class="note">ไม่มี</p>'}</div>
-  <div class="panel"><h2>OT (${OT.length})</h2>${OT.length?`<div class="list">${OT.map(o=>`<div class="item">${o.before?`<img class="th" src="${o.before}" alt="รูปก่อนทำ">`:''}<div class="grow"><b>${esc(emp(o.emp).name)} · ${thDate(o.date)}</b><div class="note">ขอเมื่อ ${o.reqAt} น. · เลิกงานปกติ ${emp(o.emp).end} น.</div><div>${esc(o.task)}</div></div><div class="row"><button class="btn sm" data-ao="${o.id}">อนุมัติ</button><button class="btn sm ghost" data-ro="${o.id}">ไม่อนุมัติ</button></div></div>`).join('')}</div>`:'<p class="note">ไม่มี</p>'}</div>
+  <div class="panel"><h2>OT (${OT.length})</h2>${OT.length?`<div class="list">${OT.map(o=>`<div class="item">${o.before?`<img class="th" src="${o.before}" alt="รูปก่อนทำ">`:''}<div class="grow"><b>${esc(emp(o.emp).name)} · ${thDate(o.date)}</b><div class="note">ขอเมื่อ ${o.reqAt} น. · เลิกงานปกติ ${emp(o.emp).end} น.${o.until?' · ขอทำถึง '+o.until+' น.':''}${o.by&&o.by!==o.emp?' · เปิดโดย '+esc(emp(o.by).name):''}</div><div>${esc(o.task)}</div></div><div class="row"><button class="btn sm" data-ao="${o.id}">อนุมัติ</button><button class="btn sm ghost" data-ro="${o.id}">ไม่อนุมัติ</button></div></div>`).join('')}</div>`:'<p class="note">ไม่มี</p>'}</div>
   <div class="panel"><h2>งานซ่อม (${R.length})</h2>${R.length?`<div class="list">${R.map(repairItem).join('')}</div>`:'<p class="note">ไม่มี</p>'}</div>
   <div class="panel"><h2>ขอแก้เวลา (${F.length})</h2>${F.length?`<div class="list">${F.map(f=>`<div class="item"><div class="grow"><b>${esc(emp(f.emp).name)} · ${thDate(f.date)} ${PUNCH.find(x=>x.k===f.punch).n} ${f.time} น.</b><div>${esc(f.reason)}</div></div><div class="row"><button class="btn sm" data-af="${f.id}">อนุมัติ</button><button class="btn sm ghost" data-rf="${f.id}">ไม่อนุมัติ</button></div></div>`).join('')}</div>`:'<p class="note">ไม่มี</p>'}</div></div>`};
 O.time=()=>{const ym=oYm||todayStr().slice(0,7);const rows=staff().map(e=>({e,m:monthCalc(e,ym)}));const sel=oEmp&&emp(oEmp);
@@ -1081,12 +1152,54 @@ O.fixday=()=>{const d=fxDate||todayStr();return `<div class="panel"><div class="
   <div class="row"><button class="btn ghost sm" id="fxall">ตั้งให้ทุกคนตรงเวลา</button><span class="note">ระบบเติมเวลาเข้า พัก บ่าย และเลิกงานตามเวลางานของแต่ละคน ตรวจดูก่อน แล้วกดบันทึก</span></div>
   <div class="tbl"><table><tr><th>ชื่อ</th><th>เวลางาน</th>${PUNCH.map(x=>`<th>${x.n}</th>`).join('')}</tr>${staff().map(e=>{const p=S.punches[e.id+'|'+d]||{};return `<tr><td>${esc(e.name)}</td><td>${shiftText(e)}</td>${PUNCH.map(x=>`<td><input type="time" data-fx="${e.id}|${x.k}" value="${p[x.k]?p[x.k].time:''}" style="width:auto" aria-label="${esc(e.name)} ${x.n}"></td>`).join('')}</tr>`}).join('')}</table></div>
   <button class="btn" id="fxsave" style="align-self:flex-start">บันทึกเวลา</button></div>`};
-O.roster=()=>{const ym=oYm||todayStr().slice(0,7);const[y,m]=ym.split('-').map(Number);const sats=[];for(let d=1;d<=new Date(y,m,0).getDate();d++){const k=ym+'-'+pad(d);if(new Date(k+'T00:00').getDay()===6)sats.push(k)}
+O.roster=()=>{const ym=oYm||todayStr().slice(0,7);const[y,m]=ym.split('-').map(Number),n=new Date(y,m,0).getDate(),days=Array.from({length:n},(_,i)=>ym+'-'+pad(i+1)),DW=['อา','จ','อ','พ','พฤ','ศ','ส'];
   return `<div class="panel"><div class="row"><h2 style="flex:1">จัดวันหยุด ${thMonth(ym)}</h2><input type="month" id="oym" value="${ym}" style="width:auto"></div>
-   <p class="note">หยุดสัปดาห์ละ 1 วัน ระบบสลับเสาร์/อาทิตย์ให้เองทุกเดือน เปลี่ยนรายเดือนได้ที่นี่ · ชนิษฐาหยุดทุกวันอาทิตย์และเสาร์เว้นเสาร์ · วันหยุดบริษัทเพิ่มได้ในปฏิทิน</p>
-   <div class="tbl"><table><tr><th>ชื่อ</th><th>กติกา</th><th>เดือนนี้หยุด</th></tr>${staff().map(e=>`<tr><td>${esc(e.name)}</td><td style="white-space:normal">${esc(offRuleText(e).split(' (')[0])}</td><td>${e.offRule==='alt'?`<select data-ros="${e.id}" style="width:auto"><option value="sun" ${offDayFor(e,ym)==='sun'?'selected':''}>ทุกวันอาทิตย์</option><option value="sat" ${offDayFor(e,ym)==='sat'?'selected':''}>ทุกวันเสาร์</option></select>`
-     :e.offRule==='sunAltSat'?`<div class="row">${sats.map(s=>`<label style="flex-direction:row;align-items:center;gap:4px"><input type="checkbox" data-sat="${e.id}|${s}" ${isOff(e,s)?'checked':''}> เสาร์ ${+s.slice(8)}</label>`).join('')}</div>`:'-'}</td></tr>`).join('')}</table></div>
-   <p class="note">ช่องที่ติ๊ก = วันหยุด</p></div>`};
+   <p class="note">แตะช่องเพื่อสลับ วันทำงาน ⇄ วันหยุด ของแต่ละคน · ช่องสีแดงทึบ = วันหยุดบริษัท (แก้ในปฏิทิน) · ช่องมีกรอบ = เจ้าของกำหนดเองต่างจากกติกาปกติ · ระบบตั้งต้นตามกติกาของแต่ละคน แล้วเจ้าของปรับรายวันได้</p>
+   <div class="tbl"><table class="rg"><tr><th>ชื่อ</th>${days.map(d=>{const w=new Date(d+'T00:00').getDay();return `<th class="${w===0||w===6?'we':''}">${+d.slice(8)}<br><small>${DW[w]}</small></th>`}).join('')}<th>หยุด</th></tr>
+   ${staff().map(e=>{let c=0;return `<tr><td>${esc(e.name)}</td>${days.map(d=>{const h=holOn(d),o=isOff(e,d),ov=S.dayOv[e.id+'|'+d];if(o)c++;return `<td>${h?`<button class="rc hol" disabled title="${esc(h.title)}" aria-label="${thDate(d)} วันหยุดบริษัท">น</button>`:`<button class="rc${o?' off':''}${ov?' ov':''}" data-tog="${e.id}|${d}" aria-label="${esc(e.name)} ${thDate(d)} ${o?'วันหยุด':'วันทำงาน'}">${o?'ห':''}</button>`}</td>`}).join('')}<td class="num"><b>${c}</b></td></tr>`}).join('')}</table></div>
+   <h3>กติกาตั้งต้น</h3><div class="tbl"><table><tr><th>ชื่อ</th><th>กติกา</th><th>เดือนนี้</th></tr>${staff().map(e=>`<tr><td>${esc(e.name)}</td><td style="white-space:normal">${esc(offRuleText(e).split(' (')[0])}</td><td>${e.offRule==='alt'?`<select data-ros="${e.id}" style="width:auto"><option value="sun" ${offDayFor(e,ym)==='sun'?'selected':''}>ทุกวันอาทิตย์</option><option value="sat" ${offDayFor(e,ym)==='sat'?'selected':''}>ทุกวันเสาร์</option></select>`:'–'}</td></tr>`).join('')}</table></div>
+   <div class="row"><button class="btn sm ghost" id="rosreset">ล้างที่กำหนดเองของเดือนนี้ (กลับไปใช้กติกาตั้งต้น)</button></div>
+   <p class="note">ห = วันหยุด · น = วันหยุดบริษัท · เปลี่ยนกติกาตั้งต้นได้ที่ ผู้บริหาร › พนักงาน · ควรมีวันหยุดอย่างน้อยสัปดาห์ละ 1 วันตามกฎหมาย</p></div>`};
+let lvEdit=null;
+O.leaves=()=>{const ym=oYm||todayStr().slice(0,7),first=ym+'-01',last=addDays(ds(new Date(+ym.slice(0,4),+ym.slice(5),1)),-1),L=S.leaves.filter(l=>l.to>=first&&l.from<=last).sort((a,b)=>a.from<b.from?1:-1),ed=lvEdit&&S.leaves.find(l=>l.id===lvEdit),v=ed||{emp:(staff()[0]||{}).id,type:'personal',from:todayStr(),to:todayStr(),half:'',reason:'',status:'อนุมัติ',noNotice:true};
+  return `<div class="grid two"><div class="panel"><h2>${ed?'แก้ไขใบลา':'บันทึกการลาแทนพนักงาน'}</h2><p class="note">ใช้เมื่อพนักงานไม่ได้แจ้งลาในแอป หรือแจ้งผิด · บันทึกแล้วมีผลกับเวลาทำงาน วันลาคงเหลือ และค่าจ้างทันที</p>
+   <label>พนักงาน<select id="ole" ${ed?'disabled':''}>${staff().map(e=>`<option value="${e.id}" ${v.emp===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select></label>
+   <label>ประเภท<select id="olt">${LEAVE_TYPES.map(x=>`<option value="${x.k}" ${v.type===x.k?'selected':''}>${x.n}</option>`).join('')}</select></label>
+   <div class="f2"><label>ตั้งแต่<input type="date" id="olf" value="${v.from}"></label><label>ถึง<input type="date" id="olto" value="${v.to}"></label></div>
+   <div class="f2"><label>ช่วงเวลา<select id="olh"><option value="1">เต็มวัน</option><option value="am" ${v.half==='am'?'selected':''}>ครึ่งวันเช้า</option><option value="pm" ${v.half==='pm'?'selected':''}>ครึ่งวันบ่าย</option></select></label><label>สถานะ<select id="ols">${['อนุมัติ','รออนุมัติ','ไม่อนุมัติ'].map(x=>`<option ${v.status===x?'selected':''}>${x}</option>`).join('')}</select></label></div>
+   <label>เหตุผล / หมายเหตุ<textarea id="olr">${esc(v.reason||'')}</textarea></label>
+   <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="olnn" style="width:auto" ${v.noNotice?'checked':''}> ไม่ได้แจ้งล่วงหน้า</label>
+   <div class="row"><button class="btn" id="olsave">${ed?'บันทึกการแก้ไข':'บันทึกการลา'}</button>${ed?'<button class="btn ghost" id="olcancel">ยกเลิก</button>':''}</div></div>
+  <div class="panel"><div class="row"><h2 style="flex:1">การลา ${thMonth(ym)}</h2><input type="month" id="oym" value="${ym}" style="width:auto"></div>
+   ${L.length?`<div class="list">${L.map(l=>`<div class="item${l.id===lvEdit?' on':''}"><div class="grow"><b>${esc(emp(l.emp).name)} · ${ltName(l.type)} ${l.days} วัน</b><div class="note">${thDate(l.from)}${l.to!==l.from?' – '+thDate(l.to):''}${l.half?' ('+(l.half==='am'?'ครึ่งเช้า':'ครึ่งบ่าย')+')':''}${l.noNotice?' · <span class="chip warn">ไม่แจ้งล่วงหน้า</span>':''}${l.byOwner?' · เจ้าของบันทึก':''}${l.editedAt?' · แก้ไข '+thDate(l.editedAt):''}</div><div>${esc(l.reason||'')}</div></div>${chipLeave(l.status)}<button class="btn sm ghost" data-lved="${l.id}">แก้ไข</button><button class="btn sm ghost" data-lvdel="${l.id}">ลบ</button></div>`).join('')}</div>`:'<p class="note">ไม่มีการลาในเดือนนี้</p>'}</div></div>`};
+let otForm=false;
+O.ot=()=>{const ym=oYm||todayStr().slice(0,7),L=S.ots.filter(o=>o.date.startsWith(ym)).sort((a,b)=>a.date<b.date?1:-1),ops=S.settings.otOpeners||[],can=staff().filter(e=>e.ot);
+  return `<div class="grid two"><div class="stack"><div class="panel"><h2>เปิด OT ให้พนักงาน</h2><p class="note">เจ้าของเปิดให้ = อนุมัติทันที พนักงานยังต้องส่งรูปหลังทำก่อนเลิกงาน OT จึงจะนับ</p>
+   <label>พนักงาน<select id="ooe">${can.map(e=>`<option value="${e.id}">${esc(e.name)} (เลิก ${e.end} น.)</option>`).join('')}</select></label>
+   <div class="f2"><label>วันที่<input type="date" id="ood" value="${todayStr()}"></label><label>ทำถึงเวลา<input type="time" id="oou"></label></div>
+   <label>งานที่ให้ทำ<textarea id="oot"></textarea></label><button class="btn" id="oosave" style="align-self:flex-start">เปิด OT</button></div>
+   <div class="panel"><h2>ผู้มีสิทธิ์เปิด OT ให้คนอื่น</h2><p class="note">คนที่ติ๊กจะเห็นส่วน “เปิด OT ให้พนักงานคนอื่น” ในแท็บ ลา·OT · คำขอที่เขาเปิดยังต้องรอเจ้าของอนุมัติ</p>
+   ${staff().map(e=>`<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-opn="${e.id}" style="width:auto" ${ops.includes(e.id)?'checked':''}> ${esc(e.name)} <span class="note">${esc(e.pos)}</span></label>`).join('')}
+   <button class="btn ghost" id="opnsave" style="align-self:flex-start">บันทึกผู้มีสิทธิ์</button></div></div>
+  <div class="panel"><div class="row"><h2 style="flex:1">OT ${thMonth(ym)}</h2><input type="month" id="oym" value="${ym}" style="width:auto"></div>
+   ${L.length?`<div class="list">${L.map(o=>{const e=emp(o.emp),c=e.id?dayCalc(e,o.date):{};return `<div class="item"><div class="grow"><b>${esc(e.name)} · ${thDate(o.date)}</b><div class="note">${esc(o.task)}${o.until?' · ถึง '+o.until+' น.':''}${o.by&&o.by!==o.emp?' · เปิดโดย '+esc(o.byOwner?'เจ้าของ':emp(o.by).name):''} · ${o.after?'ส่งรูปหลังทำแล้ว':'ยังไม่ส่งรูปหลังทำ'}${c.ot?' · นับ OT '+dur(c.ot):''}</div></div>${chipLeave(o.status)}${o.status!=='approved'?`<button class="btn sm" data-ao="${o.id}">อนุมัติ</button>`:''}${o.status!=='rejected'?`<button class="btn sm ghost" data-ro="${o.id}">ไม่อนุมัติ</button>`:''}<button class="btn sm ghost" data-otdel="${o.id}">ลบ</button></div>`}).join('')}</div>`:'<p class="note">ไม่มี OT ในเดือนนี้</p>'}
+   <p class="note">OT นับเฉพาะที่อนุมัติและส่งรูปหลังทำแล้ว ไม่เกินเวลาที่ขอ · นำไปชดเชยเวลาสายของเดือนก่อน ส่วนที่เหลือคิดเป็นเงินในแท็บค่าจ้าง</p></div></div>`};
+O.pay=()=>{const ym=oYm||todayStr().slice(0,7),c=payCfg(),st=staff(),rows=st.map(e=>({e,r:payCalc(e,ym)})),ok=rows.filter(x=>x.r),sum=k=>ok.reduce((a,x)=>a+x.r[k],0),cur=ym===todayStr().slice(0,7);
+  return `<div class="stack"><div class="panel"><div class="row"><h2 style="flex:1">ค่าจ้าง ${thMonth(ym)}</h2><input type="month" id="oym" value="${ym}" style="width:auto"></div>
+   ${cur?'<div class="abar info">เดือนนี้ยังไม่จบ ตัวเลขคิดถึงวันนี้</div>':''}
+   ${ok.length?`<div class="stats">${tile('จ่ายพนักงานสุทธิ',baht(sum('net')))}${tile('ค่า OT รวม',baht(sum('otPay')))}${tile('ประกันสังคม (ลูกจ้าง + นายจ้าง)',baht(sum('sso')*2))}${tile('ต้นทุนค่าแรงรวม',baht(sum('cost')))}</div>`:''}
+   <div class="tbl"><table><tr><th>ชื่อ</th><th class="num">ค่าจ้างตามสัญญา</th><th class="num">หักขาด/ลาไม่รับค่าจ้าง/สาย</th><th class="num">OT (ชม.)</th><th class="num">ค่า OT</th><th class="num">เพิ่มอื่น</th><th class="num">ประกันสังคม</th><th class="num">หักอื่น</th><th class="num">สุทธิจ่าย</th><th class="num">สมทบนายจ้าง</th><th>พนักงานเห็นยอด OT</th></tr>
+   ${rows.map(({e,r})=>!r?`<tr><td>${esc(e.name)}</td><td colspan="10" class="note">ยังไม่ได้ใส่อัตราค่าจ้าง (ด้านล่าง)</td></tr>`:`<tr><td>${esc(e.name)}<div class="note">${r.P.type==='day'?'รายวัน '+baht(+r.P.rate)+' × '+(r.workDays+r.paidLeave+r.holDays)+' วัน':'รายเดือน'}</div></td><td class="num">${baht(r.base)}</td><td class="num">${r.dedAbsent+r.dedUnpaid+r.dedShort?`<span title="ขาด ${r.absent} วัน · ลาไม่รับค่าจ้าง ${r.unpaid} วัน · สายไม่ชดเชย ${dur(r.m.short)}">−${baht(r.dedAbsent+r.dedUnpaid+r.dedShort)}</span><div class="note">${[r.absent?'ขาด '+r.absent+' วัน':'',r.unpaid?'ลาไม่รับฯ '+r.unpaid+' วัน':'',r.dedShort?'สาย '+dur(r.m.short):''].filter(Boolean).join(' · ')}</div>`:'0.00'}</td><td class="num">${e.ot?dur(r.otMin)||'0':'ไม่มี OT'}</td><td class="num">${baht(r.otPay)}</td><td class="num">${baht(r.plus)}</td><td class="num">${r.sso?'−'+baht(r.sso):'ไม่หัก'}</td><td class="num">${r.minus?'−'+baht(r.minus):'0.00'}</td><td class="num"><b>${baht(r.net)}</b></td><td class="num">${baht(r.sso)}</td><td>${r.P.showOT?'<span class="chip ok">เห็น</span>':'<span class="chip mut">ไม่เห็น</span>'}</td></tr>`).join('')}</table></div>
+   <p class="note">สุทธิจ่าย = ค่าจ้างหลังหัก + ค่า OT + เพิ่มอื่น − ประกันสังคม − หักอื่น · ต้นทุนรวม = ยอดก่อนหักประกันสังคม + เงินสมทบนายจ้าง · ประกันสังคม ${c.ssoRate}% ของค่าจ้าง (ไม่รวม OT) ฐานต่ำสุด ${fmt(c.ssoMin)} สูงสุด ${fmt(c.ssoMax)} บาท = หักสูงสุด ${fmt(Math.round(c.ssoMax*c.ssoRate/100))} บาท/เดือน (เพดานปี 2569–2571) · ไม่รวมภาษีหัก ณ ที่จ่าย</p></div>
+  <div class="panel"><h2>อัตราค่าจ้าง และรายการเพิ่ม/หัก ${thMonth(ym)}</h2><p class="note">เห็นเฉพาะเจ้าของ · ติ๊ก “ให้เห็นยอด OT” แล้วพนักงานคนนั้นจะเห็นชั่วโมงและค่า OT ของตัวเองในแอป (เห็นแค่ของตัวเอง)</p>
+   <div class="tbl"><table><tr><th>ชื่อ</th><th>แบบ</th><th>อัตรา (บาท)</th><th>หักประกันสังคม</th><th>ให้เห็นยอด OT</th><th>เพิ่มอื่น (เดือนนี้)</th><th>หักอื่น (เดือนนี้)</th><th>หมายเหตุ</th></tr>
+   ${st.map(e=>{const P=S.pay[e.id]||{type:'month',rate:'',sso:true,showOT:false},A=S.payAdj[e.id+'|'+ym]||{};return `<tr><td>${esc(e.name)}</td><td><select data-pw="${e.id}|type" style="width:auto"><option value="month" ${P.type!=='day'?'selected':''}>รายเดือน</option><option value="day" ${P.type==='day'?'selected':''}>รายวัน</option></select></td>
+     <td><input data-pw="${e.id}|rate" inputmode="decimal" value="${P.rate||''}" style="width:90px" aria-label="อัตรา ${esc(e.name)}"></td><td><input type="checkbox" data-pw="${e.id}|sso" ${P.sso!==false?'checked':''} aria-label="หักประกันสังคม"></td><td><input type="checkbox" data-pw="${e.id}|showOT" ${P.showOT?'checked':''} aria-label="ให้เห็นยอด OT"></td>
+     <td><input data-pa="${e.id}|plus" inputmode="decimal" value="${A.plus||''}" style="width:80px" aria-label="เพิ่มอื่น"></td><td><input data-pa="${e.id}|minus" inputmode="decimal" value="${A.minus||''}" style="width:80px" aria-label="หักอื่น"></td><td><input data-pa="${e.id}|note" value="${esc(A.note||'')}" placeholder="เช่น เบี้ยขยัน, เบิกล่วงหน้า" style="width:170px"></td></tr>`}).join('')}</table></div>
+   <h3>อัตราและกติกา</h3><div class="f2"><label>ชั่วโมงทำงานปกติต่อวัน (ใช้หาค่าจ้างรายชั่วโมง)<input id="pc_hours" inputmode="decimal" value="${c.hours}"></label><label>OT วันทำงาน (เท่า)<input id="pc_otMul" inputmode="decimal" value="${c.otMul}"></label><label>OT เกินชั่วโมงปกติในวันหยุด (เท่า)<input id="pc_holOtMul" inputmode="decimal" value="${c.holOtMul}"></label><label>ประกันสังคม (%)<input id="pc_ssoRate" inputmode="decimal" value="${c.ssoRate}"></label><label>ฐานประกันสังคมต่ำสุด<input id="pc_ssoMin" inputmode="decimal" value="${c.ssoMin}"></label><label>ฐานประกันสังคมสูงสุด<input id="pc_ssoMax" inputmode="decimal" value="${c.ssoMax}"></label></div>
+   <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="pc_deductAbsent" style="width:auto" ${c.deductAbsent?'checked':''}> หักค่าจ้างวันขาดงาน (รายเดือน)</label><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="pc_deductShort" style="width:auto" ${c.deductShort?'checked':''}> หักเวลาสายที่ยังไม่ได้ชดเชยตามนาที</label>
+   <p class="note">ค่าจ้างรายวันของคนรายเดือน = เงินเดือน ÷ 30 · ค่าจ้างต่อชั่วโมง = ค่าจ้างรายวัน ÷ ชั่วโมงปกติ · OT วันหยุด: ชั่วโมงปกติ รายเดือนได้เพิ่ม 1 เท่า รายวันได้ 2 เท่า (วันหยุดประเพณีที่ได้ค่าจ้างวันหยุดแล้วเพิ่ม 1 เท่า) · คนรายวันได้ค่าจ้างวันที่มาทำงาน วันลาที่ได้ค่าจ้าง และวันหยุดบริษัท</p>
+   <button class="btn" id="paysave" style="align-self:flex-start">บันทึกค่าจ้าง</button></div></div>`};
 O.kpi=()=>{const st=staff();if(!st.find(e=>e.id===kEmp))kEmp=st[0].id;const ym=todayStr().slice(0,7);
   const calc=id=>{const e=emp(id),m=monthCalc(e,ym),k=S.kpi[id+'|'+ym]||{target:0,actual:0,errors:0,o:[3,3,3,3,3]};const disc=e.flex?30:Math.max(0,30-m.absent*10-m.lateDays-Math.ceil(m.short/30)*2);const perf=k.target?Math.min(30,30*k.actual/k.target):20;const err=Math.max(0,15-k.errors*5);const own=k.o.reduce((a,b)=>a+b,0);const tot=Math.round(disc+perf+err+own);return{m,k,disc,perf,err,own,tot,g:tot>=90?'A':tot>=80?'B':tot>=70?'C':tot>=60?'D':'E'}};
   const r=calc(kEmp);
@@ -1113,14 +1226,14 @@ O.tasks=()=>`<div class="panel"><h2>งานประจำวันแยก�
   ${[...new Set(staff().map(e=>e.pos))].map(p=>`<label>${esc(p)}<textarea data-td="${esc(p)}" rows="8" style="min-height:160px">${esc((S.taskDefs[p]||['@in','@out']).join('\n'))}</textarea></label>`).join('')}
   <h2>งานเฉพาะรายคน</h2><p class="note">ใส่เมื่อคนนั้นต้องทำงานต่างจากตำแหน่ง ถ้าเว้นว่าง ระบบใช้รายการของตำแหน่ง</p>
   ${staff().map(e=>`<label>${esc(e.name)} <span class="note">(${esc(e.pos)})</span><textarea data-tdp="${e.id}" rows="5" placeholder="เว้นว่าง = ใช้งานของตำแหน่ง ${esc(e.pos)}">${esc((S.taskDefs['@'+e.id]||[]).join('\n'))}</textarea></label>`).join('')}<button class="btn" id="tdsave" style="align-self:flex-start">บันทึก</button></div>`;
-O.set=()=>{const s=S.settings;return `<div class="grid two"><div class="panel"><h2>พื้นที่และกติกาเวลา</h2><div class="f2"><label>ละติจูดโรงงาน<input id="s_lat" value="${s.lat}"></label><label>ลองจิจูดโรงงาน<input id="s_lng" value="${s.lng}"></label><label>รัศมีลงเวลา (เมตร)<input id="s_radius" inputmode="numeric" value="${s.radius}"></label><label>ผ่อนผันมาสาย (นาที)<input id="s_grace" inputmode="numeric" value="${s.grace}"></label><label>เวลาพักกลางวัน (นาที)<input id="s_lunchMin" inputmode="numeric" value="${s.lunchMin}"></label><label>เสาร์แรกที่ชนิษฐาหยุด<input type="date" id="s_altSatAnchor" value="${s.altSatAnchor}"></label></div><p class="note">วิธีง่ายสุด: ใช้ปุ่ม “ใช้ตำแหน่งที่ยืนอยู่ตอนนี้” ด้านขวา หรือกรอกพิกัดจาก Google Maps</p><button class="btn" id="ssave" style="align-self:flex-start">บันทึก</button></div>
+O.set=()=>{const s=S.settings;return `<div class="grid two"><div class="panel"><h2>พื้นที่และกติกาเวลา</h2><div class="f2"><label>ละติจูดโรงงาน<input id="s_lat" value="${s.lat}"></label><label>ลองจิจูดโรงงาน<input id="s_lng" value="${s.lng}"></label><label>รัศมีลงเวลา (เมตร)<input id="s_radius" inputmode="numeric" value="${s.radius}"></label><label>ผ่อนผันมาสาย (นาที)<input id="s_grace" inputmode="numeric" value="${s.grace}"></label><label>เวลาพักกลางวัน (นาที)<input id="s_lunchMin" inputmode="numeric" value="${s.lunchMin}"></label><label>ผู้เปิดงาน (ต้องสแกนเข้าก่อน คนอื่นจึงพักเที่ยงและขอ OT ได้)<select id="s_gate"><option value="">ไม่ใช้กติกานี้</option>${staff().map(e=>`<option value="${e.id}" ${e.id===gateId()?'selected':''}>${esc(e.name)}</option>`).join('')}</select></label><label>เสาร์แรกที่ชนิษฐาหยุด<input type="date" id="s_altSatAnchor" value="${s.altSatAnchor}"></label></div><p class="note">วิธีง่ายสุด: ใช้ปุ่ม “ใช้ตำแหน่งที่ยืนอยู่ตอนนี้” ด้านขวา หรือกรอกพิกัดจาก Google Maps</p><button class="btn" id="ssave" style="align-self:flex-start">บันทึก</button></div>
   <div class="panel"><h2>จุดโรงงาน</h2><p>${S.settings.factorySet?'<span class="chip ok">ตั้งแล้ว</span>':'<span class="chip bad">ยังไม่ได้ตั้ง</span>'}</p><p class="note">ไปยืนที่กลางโรงงาน รอให้ค่าความแม่นยำต่ำกว่า ±30 ม. แล้วกดปุ่มนี้</p><div class="geo" id="geo">${geoHtml()}</div><button class="btn" id="setfactory" style="align-self:flex-start">ใช้ตำแหน่งที่ยืนอยู่ตอนนี้เป็นจุดโรงงาน</button>
    <h2>พื้นที่ออกเก็บ</h2><p class="note">ตัวเลือกพื้นที่ในแผนออกเก็บ หนึ่งบรรทัดต่อหนึ่งพื้นที่ เพิ่มหรือลบได้</p><textarea id="s_areas" rows="9">${esc(areas().join('\n'))}</textarea><button class="btn ghost" id="areasave" style="align-self:flex-start">บันทึกพื้นที่</button>
    <h2>รหัสเข้าระบบของเจ้าของ</h2><label>รหัสใหม่ 4–6 หลัก<input id="s_pin" type="password" inputmode="numeric" maxlength="6"></label><button class="btn ghost" id="pinsave" style="align-self:flex-start">เปลี่ยนรหัส</button></div></div>`};
 O.log=()=>`<div class="panel"><h2>การแจ้งเตือนถึงเจ้าของ</h2>${S.log.length?`<div class="list">${S.log.slice(0,80).map(l=>`<div class="item"><div class="grow">${esc(l.msg)}<div class="note">${esc(l.at)}</div></div></div>`).join('')}</div>`:'<p class="note">ยังไม่มี</p>'}<p class="note">แจ้งเตือนในแอปเท่านั้น ยังไม่ส่งเข้า LINE</p></div>`;
 V.owner=()=>{if(!owner)return '<div class="panel"><h1>เฉพาะเจ้าของ</h1><p class="sub">เลือก “เจ้าของกิจการ” มุมขวาบนและใส่รหัส</p></div>';
   const pend=S.leaves.filter(l=>l.status==='รออนุมัติ').length+S.ots.filter(o=>o.status==='pending').length+S.fixes.filter(f=>f.status==='pending').length+S.repairs.filter(r=>r.status==='pending').length;
-  const tabs=[['approve','อนุมัติ',pend],['time','เวลาทำงาน'],['fixday','แก้เวลาลงงาน'],['roster','จัดวันหยุด'],['kpi','ประเมินผล'],['quota','วันลา'],['staff','พนักงาน'],['tasks','งานประจำวัน'],['set','ตั้งค่า'],['log','แจ้งเตือน']];
+  const tabs=[['approve','อนุมัติ',pend],['time','เวลาทำงาน'],['fixday','แก้เวลาลงงาน'],['roster','จัดวันหยุด'],['leaves','การลา'],['ot','OT'],['pay','ค่าจ้าง'],['kpi','ประเมินผล'],['quota','วันลา'],['staff','พนักงาน'],['tasks','งานประจำวัน'],['set','ตั้งค่า'],['log','แจ้งเตือน']];
   return `<div class="stack"><div><h1>ผู้บริหาร</h1><p class="sub">เห็นข้อมูลของทุกคน · พนักงานเห็นเฉพาะของตัวเอง</p></div><div class="subnav">${tabs.map(([k,n,c])=>`<button data-os="${k}" class="${osub===k?'on':''}">${n}${c?`<span class="cnt">${c}</span>`:''}</button>`).join('')}</div>${O[osub]()}</div>`};
 V.owner.bind=()=>{if(!owner)return;$$('[data-os]').forEach(b=>b.onclick=()=>{osub=b.dataset.os;render()});const ym=$('#oym');if(ym)ym.onchange=()=>{oYm=ym.value;render()};
   $$('[data-al],[data-rl]').forEach(b=>b.onclick=()=>{const l=S.leaves.find(x=>x.id===(b.dataset.al||b.dataset.rl));l.status=b.dataset.al?'อนุมัติ':'ไม่อนุมัติ';save();toast(l.status+'แล้ว');render()});
@@ -1136,7 +1249,24 @@ V.owner.bind=()=>{if(!owner)return;$$('[data-os]').forEach(b=>b.onclick=()=>{osu
     PUNCH.forEach(x=>{const v=$(`[data-fx="${e.id}|${x.k}"]`).value;if(!v)return;nw[x.k]=old[x.k]&&old[x.k].time===v?old[x.k]:Object.assign({},old[x.k]||{},{time:v,fix:true})});
     if(Object.keys(nw).length)S.punches[key]=nw;else delete S.punches[key]});notify('เจ้าของแก้เวลาลงงานวันที่ '+thDate(d));save();toast('บันทึกเวลาแล้ว');render()};
   $$('[data-ros]').forEach(s=>s.onchange=()=>{S.roster[s.dataset.ros+'|'+(oYm||todayStr().slice(0,7))]=s.value;save();toast('บันทึกแล้ว')});
-  $$('[data-sat]').forEach(c=>c.onchange=()=>{S.dayOv[c.dataset.sat]=c.checked?'off':'work';save();toast('บันทึกแล้ว')});
+  $$('[data-ovadd]').forEach(i=>i.onchange=()=>{if(!i.value)return;S.dayOv[i.dataset.ovadd+'|'+i.value]='off';save();toast('เพิ่มวันหยุดแล้ว');render()});$$('[data-ovdel]').forEach(b=>b.onclick=()=>{delete S.dayOv[b.dataset.ovdel];save();render()});
+  $$('[data-tog]').forEach(b=>b.onclick=()=>{const[id,d]=b.dataset.tog.split('|'),e=emp(id),k=id+'|'+d,want=!isOff(e,d);delete S.dayOv[k];if(offNoOv(e,d)!==want)S.dayOv[k]=want?'off':'work';save();render()});
+  const rr=$('#rosreset');if(rr)rr.onclick=()=>{const ym=oYm||todayStr().slice(0,7);Object.keys(S.dayOv).forEach(k=>{if(k.split('|')[1].startsWith(ym))delete S.dayOv[k]});save();toast('กลับไปใช้กติกาตั้งต้นแล้ว');render()};
+  $$('[data-lved]').forEach(b=>b.onclick=()=>{lvEdit=b.dataset.lved;render();window.scrollTo({top:0})});const olc=$('#olcancel');if(olc)olc.onclick=()=>{lvEdit=null;render()};
+  $$('[data-lvdel]').forEach(b=>b.onclick=()=>{const l=S.leaves.find(x=>x.id===b.dataset.lvdel);if(!confirmDel(b))return;S.leaves=S.leaves.filter(x=>x!==l);if(lvEdit===l.id)lvEdit=null;notify('เจ้าของลบใบลาของ '+emp(l.emp).name);save();toast('ลบแล้ว');render()});
+  const ols=$('#olsave');if(ols)ols.onclick=()=>{const ed=lvEdit&&S.leaves.find(l=>l.id===lvEdit),eid=ed?ed.emp:$('#ole').value,e=emp(eid),from=$('#olf').value,to=$('#olto').value,h=$('#olh').value;if(!from||!to||to<from)return toast('ตรวจวันที่อีกครั้ง');
+    const rec={emp:eid,type:$('#olt').value,from,to,half:h==='1'?'':h,days:h==='1'?workdays(from,to,e):0.5,reason:$('#olr').value.trim(),status:$('#ols').value,noNotice:$('#olnn').checked};
+    if(ed){Object.assign(ed,rec,{editedAt:todayStr()});notify('เจ้าของแก้ไขใบลาของ '+e.name)}else{S.leaves.push(Object.assign({id:'l'+Date.now(),doc:'',at:todayStr(),byOwner:true},rec));notify('เจ้าของบันทึก'+ltName(rec.type)+'ให้ '+e.name+' '+thDate(from))}
+    lvEdit=null;save();toast('บันทึกแล้ว');render()};
+  const oos=$('#oosave');if(oos)oos.onclick=()=>{const e=emp($('#ooe').value),date=$('#ood').value,until=$('#oou').value,task=$('#oot').value.trim();if(!e.id)return toast('เลือกพนักงาน');if(!task)return toast('ระบุงานที่ให้ทำ');if(!until||until<=e.end)return toast('ระบุเวลาที่ทำ OT ถึง (หลังเลิกงาน '+e.end+' น.)');
+    if(S.ots.some(o=>o.emp===e.id&&o.date===date&&o.status!=='rejected'))return toast(e.name+' มี OT วันนั้นแล้ว อนุมัติหรือแก้ในรายการด้านขวา');
+    S.ots.push({id:'o'+Date.now(),emp:e.id,date,task,until,reqAt:nowHM(),status:'approved',by:me,byOwner:true});save();toast('เปิด OT ให้ '+e.name+' แล้ว');render()};
+  const opn=$('#opnsave');if(opn)opn.onclick=()=>{S.settings.otOpeners=$$('[data-opn]').filter(c=>c.checked).map(c=>c.dataset.opn);save();toast('บันทึกแล้ว')};
+  $$('[data-otdel]').forEach(b=>b.onclick=()=>{if(!confirmDel(b))return;S.ots=S.ots.filter(o=>o.id!==b.dataset.otdel);save();render()});
+  const pys=$('#paysave');if(pys)pys.onclick=()=>{const ym=oYm||todayStr().slice(0,7);
+    $$('[data-pw]').forEach(i=>{const[id,f]=i.dataset.pw.split('|');const P=S.pay[id]=Object.assign({type:'month',rate:0,sso:true,showOT:false},S.pay[id]);P[f]=i.type==='checkbox'?i.checked:f==='rate'?(+String(i.value).replace(/,/g,'')||0):i.value});
+    $$('[data-pa]').forEach(i=>{const[id,f]=i.dataset.pa.split('|'),k=id+'|'+ym;const A=Object.assign({},S.payAdj[k]);A[f]=f==='note'?i.value.trim():(+String(i.value).replace(/,/g,'')||0);if(A.plus||A.minus||A.note)S.payAdj[k]=A;else delete S.payAdj[k]});
+    const P={};['hours','otMul','holOtMul','ssoRate','ssoMin','ssoMax'].forEach(k=>{const v=+$('#pc_'+k).value;P[k]=isFinite(v)&&v>0?v:PAYDEF[k]});P.deductAbsent=$('#pc_deductAbsent').checked;P.deductShort=$('#pc_deductShort').checked;S.settings.pay=P;save();toast('บันทึกค่าจ้างแล้ว');render()};
   $$('[data-ke]').forEach(b=>b.onclick=()=>{kEmp=b.dataset.ke;render()});
   const ks=$('#ksave');if(ks)ks.onclick=()=>{S.kpi[kEmp+'|'+todayStr().slice(0,7)]={target:+$('#kt').value||0,actual:+$('#ka').value||0,errors:+$('#ke').value||0,o:$$('[data-ko]').map(s=>+s.value)};save();toast('บันทึกแล้ว');render()};
   const qs=$('#qsave');if(qs)qs.onclick=()=>{$$('[data-q]').forEach(i=>{const[p,t]=i.dataset.q.split('|');S.quota[p]=S.quota[p]||{sick:30,personal:3,annual:6};S.quota[p][t]=+i.value||0});S.rules={personalNotice:+$('#r1').value||0,annualNotice:+$('#r2').value||0,sickCertDays:+$('#r3').value||3};save();toast('บันทึกแล้ว')};
@@ -1145,13 +1275,13 @@ V.owner.bind=()=>{if(!owner)return;$$('[data-os]').forEach(b=>b.onclick=()=>{osu
   $$('[data-delemp]').forEach(b=>b.onclick=()=>{const e=emp(b.dataset.delemp);$('#delconf').innerHTML=`<div class="blk"><b>ลบ ${esc(e.name)} ถาวร?</b><div>ระบบจะลบชื่อ รหัสเข้าระบบ เวลาลงงาน การลา OT การเดินทาง การเติมน้ำมัน และรูปถ่ายของคนนี้ทั้งหมด กู้คืนไม่ได้</div><div>หมายเหตุ: กฎหมายแรงงานกำหนดให้เก็บทะเบียนลูกจ้างและเอกสารค่าจ้างไว้อย่างน้อย 2 ปีหลังเลิกจ้าง ถ้าเป็นพนักงานที่ลาออก แนะนำให้กด “ลาออก” แทน</div><div class="row"><button class="btn bad sm" id="delok">ยืนยันลบถาวร</button><button class="btn ghost sm" id="delno">ยกเลิก</button></div></div>`;$('#delconf').scrollIntoView({block:'center'});
     $('#delno').onclick=()=>{$('#delconf').innerHTML=''};
     $('#delok').onclick=()=>{const id=e.id;S.emps=S.emps.filter(x=>x.id!==id);['leaves','ots','fixes','trips','fuels'].forEach(k=>S[k]=S[k].filter(r=>r.emp!==id));
-      ['punches','taskDone','noFuel','kpi','roster','dayOv'].forEach(k=>Object.keys(S[k]).forEach(key=>{if(key.split('|')[0]===id)delete S[k][key]}));
+      ['punches','taskDone','noFuel','kpi','roster','dayOv','pay','payAdj'].forEach(k=>Object.keys(S[k]).forEach(key=>{if(key.split('|')[0]===id)delete S[k][key]}));
       notify('เจ้าของลบข้อมูลพนักงาน '+e.name);save();toast('ลบ '+e.name+' แล้ว');render()}});
   $$('[data-rs]').forEach(b=>b.onclick=()=>{const e=emp(b.dataset.rs);e.status='ลาออก';e.resign=todayStr();save();render()});
   const c=$('#csv');if(c)c.onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=()=>{let n=0;fr.result.split(/\r?\n/).slice(1).filter(Boolean).forEach(r=>{const[name,pos,st,en]=r.split(',').map(x=>x.trim());if(!name)return;S.emps.push({id:'e'+Date.now()+n,name,pos:pos||'พนักงาน',start:st||'07:30',end:en||'18:00',flex:false,ot:true,offRule:'alt',offBase:'sun',hired:'',status:'ทำงาน',contract:'',resign:''});n++});save();toast('นำเข้า '+n+' คน');render()};fr.readAsText(f)};
   const td=$('#tdsave');if(td)td.onclick=()=>{$$('[data-td]').forEach(t=>{S.taskDefs[t.dataset.td]=t.value.split('\n').map(x=>x.trim()).filter(Boolean)});$$('[data-tdp]').forEach(t=>{const L=t.value.split('\n').map(x=>x.trim()).filter(Boolean);if(L.length)S.taskDefs['@'+t.dataset.tdp]=L;else delete S.taskDefs['@'+t.dataset.tdp]});save();toast('บันทึกแล้ว')};
   const as=$('#areasave');if(as)as.onclick=()=>{const L=$('#s_areas').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!L.length)return toast('ใส่อย่างน้อย 1 พื้นที่');S.areas=L;save();toast('บันทึกพื้นที่แล้ว')};
-  const st=$('#ssave');if(st)st.onclick=()=>{['lat','lng','radius','grace','lunchMin'].forEach(k=>S.settings[k]=+$('#s_'+k).value);if(S.settings.lat&&S.settings.lng)S.settings.factorySet=true;S.settings.altSatAnchor=$('#s_altSatAnchor').value||S.settings.altSatAnchor;save();toast('บันทึกแล้ว')};
+  const st=$('#ssave');if(st)st.onclick=()=>{['lat','lng','radius','grace','lunchMin'].forEach(k=>S.settings[k]=+$('#s_'+k).value);S.settings.gateEmp=$('#s_gate').value;if(S.settings.lat&&S.settings.lng)S.settings.factorySet=true;S.settings.altSatAnchor=$('#s_altSatAnchor').value||S.settings.altSatAnchor;save();toast('บันทึกแล้ว')};
   const ps=$('#pinsave');if(ps)ps.onclick=()=>{const p=$('#s_pin').value.trim();if(!/^\d{4,6}$/.test(p))return toast('รหัสต้องเป็นตัวเลข 4–6 หลัก');api('setPin',{emp:me,pin:p}).then(()=>{toast('เปลี่ยนรหัสแล้ว');$('#s_pin').value=''}).catch(er=>toast(er.message))};
   const sf=$('#setfactory');if(sf)sf.onclick=()=>{if(!gps||Date.now()-gps.t>60000)return toast('ยังหาตำแหน่ง GPS ไม่ได้');if(gps.acc>60)return toast('GPS ยังไม่แม่นพอ (±'+Math.round(gps.acc)+' ม.) รอสักครู่');S.settings.lat=+gps.lat.toFixed(6);S.settings.lng=+gps.lng.toFixed(6);S.settings.factorySet=true;save();toast('ตั้งจุดโรงงานแล้ว');render()};
 };
@@ -1160,7 +1290,7 @@ V.owner.bind=()=>{if(!owner)return;$$('[data-os]').forEach(b=>b.onclick=()=>{osu
 const API=window.HL_API||'';
 const TOKEN_KEY='hl_token';
 let token=null;try{token=localStorage.getItem(TOKEN_KEY)}catch(e){}
-const MAP_COLLS=['punches','taskDone','noFuel','kpi','roster','dayOv'];
+const MAP_COLLS=['punches','taskDone','noFuel','kpi','roster','dayOv','pay','payAdj'];
 const ARR_COLLS=['leaves','ots','fixes','trips','customers','plans','vchecks','repairs','fuels','events','log'];
 const CFG_KEYS=['settings','emps','vehicles','intervals','quota','rules','taskDefs','areas'];
 const SHARED_COLLS=['customers','plans','vchecks','repairs','events'];
@@ -1168,7 +1298,8 @@ let lastSent={},sending=false,pendingFlush=false,retryT=null,syncState='ok';
 async function api(action,body={}){
   let r;try{r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action,token},body))})}catch(e){throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ต')}
   const j=await r.json();if(j.auth){logout(true);throw new Error(j.error)}if(!j.ok)throw new Error(j.error||'เกิดข้อผิดพลาด');return j}
-function buildState(j){const c=j.config||{};S={};CFG_KEYS.forEach(k=>S[k]=c[k]);S.settings=S.settings||{};
+function gateId(){const st=S.settings||{};if(st.gateEmp!==undefined)return st.gateEmp||'';const g=S.emps.find(e=>e.name==='จตุพล');return g?g.id:''}
+function buildState(j){const c=j.config||{};S={};CFG_KEYS.forEach(k=>S[k]=c[k]);S.settings=S.settings||{};S.gate=j.gate||null;
   ARR_COLLS.forEach(k=>S[k]=(j.data&&j.data[k])||[]);MAP_COLLS.forEach(k=>{S[k]={};((j.data&&j.data[k])||[]).forEach(r=>S[k][r.id]=r.v)});
   S.log.sort((a,b)=>(b.ts||0)-(a.ts||0));snapshot()}
 function currentItems(){const out=[];ARR_COLLS.forEach(k=>S[k].forEach(r=>{if(!r.id)r.id=k.slice(0,2)+Date.now().toString(36)+Math.random().toString(36).slice(2,6);out.push({coll:k,id:String(r.id),rec:r})}));
@@ -1241,7 +1372,7 @@ function fillWho(){const e=emp(me);$('#who').innerHTML=`<span class="me">${esc(o
 function render(){if(!S)return;stopCam();const v=(location.hash||'#checkin').slice(1);const key=V[v]||v==='flow'?v:'checkin';
   $('#nav').hidden=false;$('#navOwner').hidden=!owner;$$('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+key));fillWho();$('#alertbar').innerHTML=alertBar();
   $$('[data-go-approve]').forEach(a=>a.onclick=()=>{osub='approve'});$$('[data-go-set]').forEach(a=>a.onclick=()=>{osub='set'});
-  const view=$('#view'),fl=$('#flowStatic');fl.hidden=key!=='flow';view.hidden=key==='flow';if(key==='flow'&&window.mermaid&&!fl.dataset.done){fl.dataset.done=1;try{mermaid.initialize({startOnLoad:false,theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'default'});mermaid.run({querySelector:'#flowStatic .mermaid'})}catch(e){}}if(key!=='flow'){view.innerHTML=V[key]();V[key].bind&&V[key].bind()}drawMaps();loadPhotos();keepAwake()}
+  const view=$('#view'),fl=$('#flowStatic');fl.hidden=key!=='flow';view.hidden=key==='flow';if(key==='flow'&&window.mermaid&&!fl.dataset.done){fl.dataset.done=1;try{mermaid.initialize({startOnLoad:false,theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'default'});mermaid.run({querySelector:'#flowStatic .mermaid'})}catch(e){}}if(key!=='flow'){view.innerHTML=V[key]();V[key].bind&&V[key].bind()}drawMaps();loadPhotos();keepAwake();const gc=$('#gatechk');if(gc)gc.onclick=()=>{toast('กำลังตรวจสอบ…');resync()}}
 window.addEventListener('hashchange',render);
 setInterval(()=>{const c=$('#clk');if(c)c.textContent=nowHM()},10000);
 async function boot(){if(!API){$('#view').innerHTML='<div class="panel pin"><h1>ยังไม่ได้ตั้งค่า</h1><p class="sub">ใส่ที่อยู่ระบบหลังบ้าน (Web app URL) ในไฟล์ config.js</p></div>';return}
