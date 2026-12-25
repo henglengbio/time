@@ -258,6 +258,7 @@ details>summary{cursor:pointer;font-size:13.5px;color:var(--brand);padding:4px 0
       <a href="#checkin">ลงเวลา</a>
       <a href="#tasks">งานประจำวัน</a>
       <a href="#trip">ออกงานนอกสถานที่</a>
+      <a href="#cust">ลูกค้า</a>
       <a href="#report">รายงานเดินทาง</a>
       <a href="#fuel">เติมน้ำมัน</a>
       <a href="#vehicle">ตรวจรถ</a>
@@ -1109,7 +1110,7 @@ function custForm(c){const id=c?c.id:'new';return `<div class="aibox"><div class
   <div class="row"><button class="btn sm" data-csave="${id}">บันทึก</button><button class="btn sm ghost" data-chere="${id}">ใช้ตำแหน่งที่ยืนอยู่</button>${c?'<button class="btn sm ghost" data-ccancel="1">ยกเลิก</button>':''}</div></div>`}
 let custAll=false;const custPlans=c=>S.plans.filter(p=>p.date>=todayStr()&&(p.custs||[]).some(x=>x.cid===c.id||normTh(x.name)===normTh(c.name)));
 function custPanel(){const D=S.customers.filter(c=>c.delReq),all=custQ?custMatches(custQ):S.customers.slice().sort((a,b)=>(!!b.delReq-!!a.delReq)||(b.last||'').localeCompare(a.last||'')||a.name.localeCompare(b.name)),L=custAll||custQ?all:all.slice(0,40),noXY=S.customers.filter(c=>!hasXY(c)).length;
-  return `<div class="panel"><div class="row"><h2 style="flex:1">ร้านค้า / ลูกค้า (${S.customers.length})</h2>${owner?`<label class="btn sm ghost" style="flex-direction:row;color:var(--brand)">นำเข้า CSV<input type="file" id="custcsv" accept=".csv,text/csv" hidden></label>`:''}</div>
+  return `<div class="panel"><div class="row"><h2 style="flex:1">ร้านค้า / ลูกค้า (${S.customers.length})</h2><a class="btn sm ghost" href="#cust">ดูข้อมูลลูกค้าทั้งหมด</a>${owner?`<label class="btn sm ghost" style="flex-direction:row;color:var(--brand)">นำเข้า CSV<input type="file" id="custcsv" accept=".csv,text/csv" hidden></label>`:''}</div>
    <input id="custq" value="${esc(custQ)}" placeholder="ค้นหาชื่อร้าน" aria-label="ค้นหาชื่อร้าน">
    ${noXY?`<p class="note">${noXY} ร้านยังไม่มีพิกัด</p>`:''}${owner&&D.length?`<p class="note" style="color:var(--bad)">พนักงานขอลบ ${D.length} ร้าน (อยู่บนสุด)</p>`:''}
    <div class="list">${L.map(c=>custEdit===c.id?custForm(c):custDel===c.id?`<div class="item"><div class="grow"><b>ขอลบ “${esc(c.name)}”</b><label>เหตุผล<input id="cdr_txt" placeholder="เช่น ร้านปิดแล้ว / ชื่อซ้ำกับร้าน…"></label><div class="row"><button class="btn sm" id="cdr_ok">ส่งคำขอลบให้เจ้าของ</button><button class="btn sm ghost" data-ccancel>ยกเลิก</button></div></div></div>`:`<div class="item"${c.delReq?' style="border-color:var(--bad)"':''}><div class="grow"><b>${esc(c.name)}</b>${c.delReq?` <span class="chip bad">ขอลบ: ${esc(emp(c.delReq.by).name)}${c.delReq.why?' · '+esc(c.delReq.why):''}</span>`:''}<div class="note">${esc(c.prov||'-')}${c.phone?' · '+c.phone.split(/[\/,]/).map(x=>x.trim()).filter(Boolean).map(x=>`<a href="tel:${esc(x.replace(/[^\d+]/g,''))}">${esc(x)}</a>`).join(' / '):''} · มาแล้ว ${c.visits||0} ครั้ง${c.last?' · ล่าสุด '+thDate(c.last):''}${c.note?' · '+esc(c.note):''}</div>${c.addr?`<div class="note">ที่อยู่: ${esc(c.addr)}${hasXY(c)?'':` · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.addr+' '+(c.prov||''))}" target="_blank" rel="noopener">ค้นในแผนที่</a>`}</div>`:''}${c.buy?`<div class="note">ประวัติรับซื้อ (PEAK${c.code?' '+esc(c.code):''}): ${c.buy.n} ครั้ง · ${fmt(Math.round(c.buy.kg))} กก.${owner?` · ${fmt(Math.round(c.buy.amt))} บาท · เฉลี่ย ${(+c.buy.avg).toFixed(2)} บ./กก.`:''} · ${thDate(c.buy.first)} – ${thDate(c.buy.last)}</div>`:''}${hasXY(c)?`<a class="note" href="https://www.google.com/maps?q=${c.lat},${c.lng}" target="_blank" rel="noopener">ดูบนแผนที่</a>`:'<span class="chip warn">ไม่มีพิกัด</span>'}</div><div class="row" style="flex-direction:column;align-items:stretch;gap:6px"><button class="btn sm ghost" data-cedit="${c.id}">แก้ไข</button>${owner?`<button class="btn sm ghost" style="color:var(--bad)" data-cdel="${c.id}">ลบ</button>${c.delReq?`<button class="btn sm ghost" data-ckeep="${c.id}">ไม่ลบ</button>`:''}`:c.delReq?'':`<button class="btn sm ghost" data-cdreq="${c.id}">ขอลบ</button>`}</div></div>`).join('')}</div>
@@ -1150,6 +1151,80 @@ function tripCard(t,c,lim){const over=(t.speeds||[]).filter(v=>v>lim).length*5;
    ${speedChart(t,lim)}
    ${t.stops.length?`<div class="tbl"><table><tr><th>เวลา</th><th>ลูกค้า</th><th>จังหวัด</th><th>พิกัด</th></tr>${t.stops.map(s=>`<tr><td class="num">${s.time||'–'}</td><td>${esc(s.cust||'-')}</td><td>${esc(s.prov)}</td><td>${s.lat!=null?`<a href="https://www.google.com/maps?q=${s.lat},${s.lng}" target="_blank" rel="noopener">${(+s.lat).toFixed(3)}, ${(+s.lng).toFixed(3)}</a>`:'<span class="note">เจ้าของเพิ่ม</span>'}</td></tr>`).join('')}</table></div>`:''}</div>`}
 let rDate=null,rPlate='',rEmp='';
+// ===== ลูกค้า: ดู ค้นหา เพิ่ม แก้ไข ลบ และประวัติทั้งหมด =====
+const CTYPE=['ร้านอาหาร','ร้านทอด/แผงลอย','โรงแรม/รีสอร์ท','โรงงาน/ครัวกลาง','โรงเรียน/โรงพยาบาล','ตลาด','บุคคล/ครัวเรือน','ผู้รวบรวม/ตัวแทน','อื่น ๆ'];
+const CCONT=['ถัง 20 ลิตร','แกลลอน','ถัง 200 ลิตร','IBC','อื่น ๆ'];
+let cuSel=null,cuQ='',cuProv='',cuSort='last',cuN=50,cuEdit=false,cuImg=null;
+const cuDue=c=>{if(!+c.cycle||!c.last)return null;return addDays(c.last,+c.cycle)};
+function cuVisits(c){const L=[];S.trips.forEach(t=>(t.stops||[]).forEach((s,i)=>{if(s.custId===c.id||(!s.custId&&normTh(s.cust)===normTh(c.name)))L.push({t,s,i})}));return L.sort((a,b)=>(b.t.date+(b.s.time||'')).localeCompare(a.t.date+(a.s.time||'')))}
+function cuList(){const q=normTh(cuQ).toLowerCase(),digits=cuQ.replace(/\D/g,'');
+  let L=S.customers.filter(c=>(!cuProv||c.prov===cuProv)&&(!q||normTh(c.name).toLowerCase().includes(q)||normTh(c.contact||'').toLowerCase().includes(q)||(c.code||'').toLowerCase()===q||normTh(c.addr||'').toLowerCase().includes(q)||(digits.length>=4&&(c.phone||'').replace(/\D/g,'').includes(digits))));
+  const kg=c=>(c.buy?+c.buy.kg:0);L.sort(cuSort==='name'?(a,b)=>a.name.localeCompare(b.name,'th'):cuSort==='kg'?(a,b)=>kg(b)-kg(a):cuSort==='due'?(a,b)=>(cuDue(a)||'9999').localeCompare(cuDue(b)||'9999'):(a,b)=>(!!b.delReq-!!a.delReq)||(b.last||'').localeCompare(a.last||''));return L}
+function cuForm(c){const v=k=>esc(c&&c[k]!=null?c[k]:''),sel=(id,opts,cur)=>`<select id="${id}"><option value="">– เลือก –</option>${opts.map(o=>`<option ${o===cur?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  return `<div class="panel"><h2>${c?'แก้ไขข้อมูลลูกค้า':'เพิ่มลูกค้าใหม่'}</h2>
+  <div class="f2"><label>ชื่อร้าน / ลูกค้า *<input id="cu_name" value="${v('name')}"></label><label>ชื่อผู้ติดต่อ<input id="cu_contact" value="${v('contact')}" placeholder="เช่น เจ๊แดง (เจ้าของร้าน)"></label>
+  <label>ประเภท${sel('cu_type',CTYPE,c&&c.type)}</label><label>จังหวัด<select id="cu_prov">${areaOpts(c?c.prov:areas()[0],true)}</select></label>
+  <label>เบอร์โทร (หลายเบอร์คั่นด้วย /)<input id="cu_phone" value="${v('phone')}" inputmode="tel"></label><label>LINE ID<input id="cu_line" value="${v('line')}"></label></div>
+  <label>ที่อยู่<input id="cu_addr" value="${v('addr')}" placeholder="บ้านเลขที่ หมู่ ตำบล อำเภอ รหัสไปรษณีย์"></label>
+  <div class="f2"><label>พิกัด (ลิงก์ Google Maps หรือ ละติจูด, ลองจิจูด)<input id="cu_ll" value="${c&&hasXY(c)?c.lat+', '+c.lng:''}" placeholder="15.7047, 100.1372"></label><label style="justify-content:flex-end"><button type="button" class="btn sm ghost" id="cu_here">ใช้ตำแหน่งที่ยืนอยู่</button></label>
+  <label>เก็บทุกกี่วัน<input id="cu_cycle" inputmode="numeric" value="${v('cycle')}" placeholder="เช่น 7"></label><label>น้ำมันต่อรอบโดยประมาณ (กก.)<input id="cu_est" inputmode="decimal" value="${v('est')}"></label>
+  <label>ราคาที่ตกลง (บาท/กก.)<input id="cu_price" inputmode="decimal" value="${v('price')}"></label><label>ชอบรับเงินแบบ<select id="cu_pay"><option value="">– เลือก –</option><option value="cash" ${c&&c.pay==='cash'?'selected':''}>เงินสด</option><option value="transfer" ${c&&c.pay==='transfer'?'selected':''}>โอน</option></select></label>
+  <label>ภาชนะที่ใช้${sel('cu_cont',CCONT,c&&c.cont)}</label><label>เวลาที่สะดวกให้เข้าเก็บ<input id="cu_time" value="${v('time')}" placeholder="เช่น บ่าย 2–4 โมง ยกเว้นวันพุธ"></label>
+  ${owner?`<label>รหัสผู้ติดต่อ PEAK<input id="cu_code" value="${v('code')}" placeholder="เช่น U00129"></label>`:''}</div>
+  <label>หมายเหตุ<textarea id="cu_note">${v('note')}</textarea></label>
+  <div><div class="lbl">รูปหน้าร้าน</div>${cuImg?`<img class="asgimg" src="${cuImg}" alt="รูปหน้าร้าน"> `:''}<label class="tph" style="margin-left:0">📷 ${cuImg?'เปลี่ยนรูป':'ถ่าย/เลือกรูป'}<input type="file" accept="image/*" id="cu_img" hidden></label></div>
+  <p class="note">ไม่ต้องใส่เลขบัตรประชาชนหรือเลขบัญชีธนาคาร เพราะพนักงานทุกคนเห็นข้อมูลลูกค้า</p>
+  <div class="row"><button class="btn" id="cu_save">บันทึก</button><button class="btn ghost" id="cu_cancel">ยกเลิก</button></div></div>`}
+function cuDetail(c){const V2=cuVisits(c),B=allBuys().filter(b=>b.custId===c.id),due=cuDue(c),t=todayStr(),row=(k,v)=>v?`<tr><th style="width:38%">${k}</th><td>${v}</td></tr>`:'';
+  const tels=(c.phone||'').split(/[\/,]/).map(x=>x.trim()).filter(Boolean).map(x=>`<a href="tel:${esc(x.replace(/[^\d+]/g,''))}">${esc(x)}</a>`).join(' / ');
+  return `<div class="stack"><div class="row"><button class="btn sm ghost" id="cu_back">‹ กลับไปรายชื่อ</button><div style="flex:1"></div><button class="btn sm" id="cu_edit">แก้ไข</button>${owner?`<button class="btn sm ghost" style="color:var(--bad)" id="cu_del">ลบลูกค้า</button>`:c.delReq?'<span class="chip bad">ส่งคำขอลบแล้ว</span>':`<button class="btn sm ghost" id="cu_delreq">ขอลบ</button>`}</div>
+  ${c.delReq?`<div class="abar bad">${esc(emp(c.delReq.by).name)} ขอลบลูกค้านี้${c.delReq.why?': '+esc(c.delReq.why):''}${owner?' · <button class="lnk" id="cu_keep">ไม่ลบ เก็บไว้</button>':''}</div>`:''}
+  <div class="grid two"><div class="panel">${c.img?`<img src="${c.img}" alt="รูปหน้าร้าน" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-bottom:8px">`:''}<h1 style="margin:0">${esc(c.name)}</h1>
+   <p class="sub">${esc(c.type||'')}${c.type&&c.prov?' · ':''}${esc(c.prov||'')}${c.code?' · PEAK '+esc(c.code):''}${due?` · ${due<=t?'<span class="chip warn">ถึงรอบเก็บ '+thDate(due)+'</span>':'รอบถัดไป '+thDate(due)}`:''}</p>
+   <div class="tbl"><table>${row('ผู้ติดต่อ',esc(c.contact||''))}${row('โทร',tels)}${row('LINE',esc(c.line||''))}${row('ที่อยู่',esc(c.addr||''))}
+    ${row('พิกัด',hasXY(c)?`<a href="https://www.google.com/maps?q=${c.lat},${c.lng}" target="_blank" rel="noopener">เปิดแผนที่ / นำทาง</a> (${(+c.lat).toFixed(5)}, ${(+c.lng).toFixed(5)})`:c.addr?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.addr+' '+(c.prov||''))}" target="_blank" rel="noopener">ค้นที่อยู่ในแผนที่</a> (ยังไม่มีพิกัด)`:'')}
+    ${row('เก็บทุก',c.cycle?c.cycle+' วัน':'')}${row('น้ำมันต่อรอบ',c.est?fmt(+c.est)+' กก.':'')}${row('ราคาที่ตกลง',c.price?fmt2(+c.price)+' บาท/กก.':'')}${row('รับเงินแบบ',BUYPAY[c.pay]||'')}${row('ภาชนะ',esc(c.cont||''))}${row('เวลาสะดวก',esc(c.time||''))}${row('หมายเหตุ',esc(c.note||''))}
+    ${row('เข้าร้าน',`${c.visits||0} ครั้ง${(()=>{const f=[c.first,c.buy&&c.buy.first].filter(Boolean).sort()[0];return f?' · ลูกค้าตั้งแต่ '+thDate(f):''})()}${c.last?' · ล่าสุด '+thDate(c.last):''}`)}</table></div>
+   ${c.editAt?`<p class="note">แก้ไขล่าสุด ${thDate(c.editAt)} โดย ${esc(emp(c.editBy).name)}</p>`:''}</div>
+  <div class="stack"><div class="panel"><h2>สรุปการรับซื้อ</h2>${c.buy?`<p class="note">จาก PEAK (${thDate(c.buy.first)} – ${thDate(c.buy.last)}): <b>${c.buy.n} ครั้ง · ${fmt(Math.round(c.buy.kg))} กก.</b>${owner?` · ${fmt(Math.round(c.buy.amt))} บาท · เฉลี่ย ${fmt2(c.buy.avg)} บาท/กก.`:''}</p>`:''}
+    ${B.length?`<p class="note">บันทึกในแอป: <b>${B.length} ครั้ง · ${fmt2(B.reduce((a,b)=>a+ +b.kg,0))} กก.</b>${owner?` · ${fmt2(B.reduce((a,b)=>a+ +b.amt,0))} บาท`:''}</p><div class="list">${B.slice(0,30).map(b=>`<div class="item">${b.scale?`<img class="th" src="${b.scale}" alt="รูปตาชั่ง">`:''}<div class="grow"><b>${thDate(b.date)}</b> <span class="note">${esc(emp(b.emp).name)}</span><div class="note">${buyLine(b)}</div></div></div>`).join('')}</div>`:'<p class="note">ยังไม่มีรายการรับซื้อในแอป</p>'}</div>
+   <div class="panel"><h2>ประวัติเข้าร้าน (${V2.length})</h2>${V2.length?`<div class="list">${V2.slice(0,30).map(x=>`<div class="item">${x.s.img?`<img class="th" src="${x.s.img}" alt="รูปเช็คอิน">`:''}<div class="grow"><b>${thDate(x.t.date)} ${x.s.time||''} น.</b> <span class="note">${esc(emp(x.t.emp).name)} · ${esc(x.t.plate||'')}</span>${x.s.buy?`<div class="note">${buyLine(x.s.buy)}</div>`:''}</div></div>`).join('')}</div>`:'<p class="note">ยังไม่มีการเช็คอินที่ร้านนี้</p>'}</div>
+   ${(c.log||[]).length?`<div class="panel"><h2>ประวัติแก้ไขข้อมูล</h2>${c.log.slice().reverse().slice(0,15).map(l=>`<div class="note">• ${thDate(l.at)} ${esc(emp(l.by).name)}: ${esc(l.what)}</div>`).join('')}</div>`:''}</div></div></div>`}
+V.cust=()=>{const c=cuSel&&cuSel!=='new'?custById(cuSel):null;if(cuSel&&cuSel!=='new'&&!c)cuSel=null;
+  if(cuEdit||cuSel==='new')return cuForm(cuSel==='new'?null:c);if(c)return cuDetail(c);
+  const L=cuList(),t=todayStr(),dueN=S.customers.filter(x=>{const d=cuDue(x);return d&&d<=t}).length,provs=[...new Set(S.customers.map(x=>x.prov).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'));
+  return `<div class="stack"><div class="row"><div style="flex:1"><h1>ลูกค้า</h1><p class="sub">${S.customers.length} ราย · ถึงรอบเก็บ ${dueN} ราย · กดชื่อเพื่อดูข้อมูลทั้งหมด</p></div><button class="btn" id="cu_new">+ เพิ่มลูกค้า</button></div>
+   <div class="panel"><div class="row"><input id="cuq" value="${esc(cuQ)}" placeholder="ค้นหาชื่อ ผู้ติดต่อ เบอร์โทร ที่อยู่ หรือรหัส PEAK" style="flex:2;min-width:200px" aria-label="ค้นหาลูกค้า">
+    <select id="cuprov" style="width:auto"><option value="">ทุกจังหวัด</option>${provs.map(p=>`<option ${p===cuProv?'selected':''}>${esc(p)}</option>`).join('')}</select>
+    <select id="cusort" style="width:auto"><option value="last" ${cuSort==='last'?'selected':''}>เข้าร้านล่าสุด</option><option value="due" ${cuSort==='due'?'selected':''}>ถึงรอบเก็บก่อน</option><option value="kg" ${cuSort==='kg'?'selected':''}>ขายให้เรามากสุด</option><option value="name" ${cuSort==='name'?'selected':''}>ชื่อ ก–ฮ</option></select></div>
+   <p class="note">พบ ${L.length} ราย</p>
+   <div class="list">${L.slice(0,cuN).map(c=>{const d=cuDue(c);return `<div class="item" style="cursor:pointer${c.delReq?';border-color:var(--bad)':''}" data-cuopen="${c.id}"><div class="grow"><b>${esc(c.name)}</b>${c.delReq?' <span class="chip bad">ขอลบ</span>':''}${d&&d<=t?' <span class="chip warn">ถึงรอบเก็บ</span>':''}
+     <div class="note">${esc(c.prov||'-')}${c.phone?' · '+esc(c.phone):''}${c.contact?' · '+esc(c.contact):''}${c.last?' · ล่าสุด '+thDate(c.last):''}${c.buy?' · PEAK '+fmt(Math.round(c.buy.kg))+' กก.':''}${hasXY(c)?'':' · <span class="chip warn">ไม่มีพิกัด</span>'}</div></div><span class="note">›</span></div>`}).join('')}</div>
+   ${L.length>cuN?`<button class="btn ghost" id="cu_more">แสดงเพิ่ม (${L.length-cuN} ราย)</button>`:''}</div></div>`};
+V.cust.bind=()=>{const go=()=>{render();window.scrollTo(0,0)};
+  const q=$('#cuq');if(q)q.oninput=()=>{cuQ=q.value;cuN=50;const pos=q.selectionStart;render();const n=$('#cuq');if(n){n.focus();n.setSelectionRange(pos,pos)}};
+  const pv=$('#cuprov');if(pv)pv.onchange=()=>{cuProv=pv.value;cuN=50;render()};const so=$('#cusort');if(so)so.onchange=()=>{cuSort=so.value;render()};
+  const mo=$('#cu_more');if(mo)mo.onclick=()=>{cuN+=100;render()};
+  $$('[data-cuopen]').forEach(el=>el.onclick=()=>{cuSel=el.dataset.cuopen;cuEdit=false;go()});
+  const nw=$('#cu_new');if(nw)nw.onclick=()=>{cuSel='new';cuEdit=true;cuImg=null;go()};
+  const bk=$('#cu_back');if(bk)bk.onclick=()=>{cuSel=null;render()};
+  const ed=$('#cu_edit');if(ed)ed.onclick=()=>{cuEdit=true;cuImg=(custById(cuSel)||{}).img||null;go()};
+  const cc=$('#cu_cancel');if(cc)cc.onclick=()=>{cuEdit=false;if(cuSel==='new')cuSel=null;go()};
+  const hr=$('#cu_here');if(hr)hr.onclick=()=>{if(!gps)return toast('ยังหาตำแหน่ง GPS ไม่ได้');$('#cu_ll').value=gps.lat.toFixed(6)+', '+gps.lng.toFixed(6)};
+  const im=$('#cu_img');if(im)im.onchange=async()=>{const f=im.files[0];if(!f)return;const keep={};$$('[id^="cu_"]').forEach(i=>{if('value' in i&&i.type!=='file')keep[i.id]=i.value});cuImg=await shrink(f,'',1000);render();Object.entries(keep).forEach(([k,v])=>{const i=$('#'+k);if(i)i.value=v})};
+  const sv=$('#cu_save');if(sv)sv.onclick=()=>{const g=k=>{const i=$('#cu_'+k);return i?i.value.trim():''},name=g('name');if(!name)return toast('ใส่ชื่อร้าน / ลูกค้า');
+    const llt=g('ll'),ll=llt?parseLatLng(llt):null;if(llt&&!ll)return toast('พิกัดไม่ถูกต้อง');
+    const dup=S.customers.find(x=>x.id!==cuSel&&normTh(x.name)===normTh(name));if(dup&&!confirm(`มีลูกค้าชื่อ “${dup.name}” อยู่แล้ว ต้องการบันทึกเป็นอีกรายหรือไม่?`))return;
+    const isNew=cuSel==='new',c=isNew?newCustomer(name,g('prov')):custById(cuSel),F={name,contact:g('contact'),type:g('type'),prov:g('prov'),phone:g('phone'),line:g('line'),addr:g('addr'),cycle:g('cycle'),est:g('est'),price:g('price'),pay:g('pay'),cont:g('cont'),time:g('time'),note:g('note')};
+    if(owner)F.code=g('code');const LBL={name:'ชื่อ',contact:'ผู้ติดต่อ',type:'ประเภท',prov:'จังหวัด',phone:'โทร',line:'LINE',addr:'ที่อยู่',cycle:'รอบเก็บ',est:'น้ำมันต่อรอบ',price:'ราคา',pay:'การรับเงิน',cont:'ภาชนะ',time:'เวลาสะดวก',note:'หมายเหตุ',code:'รหัส PEAK'};
+    const ch=isNew?['เพิ่มลูกค้า']:Object.keys(F).filter(k=>String(c[k]??'')!==String(F[k])).map(k=>LBL[k]);Object.assign(c,F);
+    if(ll){if(!hasXY(c)||c.lat!==ll.lat||c.lng!==ll.lng)ch.push('พิกัด');c.lat=ll.lat;c.lng=ll.lng}else if(!llt&&hasXY(c)){c.lat='';c.lng='';ch.push('ลบพิกัด')}
+    if(cuImg!==(c.img||null)){c.img=cuImg||'';if(!isNew)ch.push('รูปหน้าร้าน')}
+    if(ch.length){c.editBy=me;c.editAt=todayStr();c.log=(c.log||[]).concat({at:todayStr(),by:me,what:ch.join(', ')}).slice(-30)}
+    cuSel=c.id;cuEdit=false;save();toast(isNew?'เพิ่มลูกค้าแล้ว':ch.length?'บันทึกแล้ว':'ไม่มีอะไรเปลี่ยน');go()};
+  const dl=$('#cu_del');if(dl)dl.onclick=()=>{const c=custById(cuSel),n=cuVisits(c).length;if(!confirm(`ลบลูกค้า “${c.name}”?${n?`\nร้านนี้มีประวัติเข้าร้าน ${n} ครั้ง ประวัติในรายงานเดินทางยังอยู่ครบ`:''}`))return;S.customers=S.customers.filter(x=>x.id!==c.id);cuSel=null;save();toast('ลบแล้ว');render()};
+  const dr=$('#cu_delreq');if(dr)dr.onclick=()=>{const c=custById(cuSel),why=prompt('เหตุผลที่ขอลบ (เช่น ร้านปิดแล้ว / ชื่อซ้ำ)');if(!why||!why.trim())return;c.delReq={by:me,at:todayStr(),why:why.trim()};notify(`${emp(me).name} ขอลบลูกค้า “${c.name}”: ${why.trim()}`);save();toast('ส่งคำขอลบแล้ว');render()};
+  const kp=$('#cu_keep');if(kp)kp.onclick=()=>{delete custById(cuSel).delReq;save();render()}};
 V.report=()=>{const lim=S.settings.speedLimit||90;const done=S.trips.filter(t=>t.end&&mine(t)&&(!rPlate||t.plate===rPlate)&&(!rEmp||t.emp===rEmp));
   if(!rDate){const d=done.map(t=>t.date).sort();rDate=d.length?d[d.length-1]:todayStr()}
   const day=done.filter(t=>t.date===rDate),cs=day.map(tripCalc),sum=k=>cs.reduce((s,c)=>s+c[k],0),D=sum('d'),L=sum('L'),C=sum('cost'),drv=sum('drive'),mx=cs.length?Math.max(...cs.map(c=>c.max)):0;
