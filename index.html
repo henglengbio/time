@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>เฮงเล้ง ลงเวลา</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
@@ -248,6 +251,7 @@ details>summary{cursor:pointer;font-size:13.5px;color:var(--brand);padding:4px 0
   <div class="gut">
     <div class="hrow">
       <div class="logo">เฮงเล้ง ไบโอเอนเนอร์ยี่<small>ระบบลงเวลาและงานบุคคล</small></div>
+      <button class="btn sm ghost" id="instbtn" hidden style="color:var(--brand-fg);border-color:var(--brand-fg)">📲 ติดตั้งแอป</button>
       <div class="who" id="who"></div>
     </div>
     <nav id="nav">
@@ -2052,6 +2056,12 @@ async function boot(){if(!API){$('#view').innerHTML='<div class="panel pin"><h1>
   catch(e){if(token)$('#view').innerHTML=`<div class="panel pin"><h1>โหลดข้อมูลไม่ได้</h1><p class="sub">${esc(e.message)}</p><button class="btn" onclick="location.reload()">ลองใหม่</button></div>`}}
 boot();
 
+
+// ===== แอปบนมือถือ (PWA): ติดตั้งลงหน้าจอ Android และใช้งานแบบแอป =====
+if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;const b=document.getElementById('instbtn');if(b)b.hidden=false});
+document.getElementById('instbtn').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice.catch(()=>{});instEv=null;document.getElementById('instbtn').hidden=true};
+window.addEventListener('appinstalled',()=>{const b=document.getElementById('instbtn');if(b)b.hidden=true;try{toast('ติดตั้งแอปแล้ว เปิดจากไอคอนบนหน้าจอได้เลย')}catch(e){}});
 </script>
 
 </body>
